@@ -71,6 +71,19 @@ class MainScreen extends StatelessWidget {
     // watch() rebuilds this widget every time notifyListeners() is called
     appState = context.watch<StateManager>();
 
+    // Android back button: as there is no Navigator stack, PopScope decides
+    // what it does. On Explore it closes the app (canPop: true); on the other
+    // screens it is blocked and goBack() does what the back arrow does.
+    return PopScope(
+      canPop: appState.display == InDisplay.explore,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) appState.goBack();
+      },
+      child: _currentScreen(),
+    );
+  }
+
+  Widget _currentScreen() {
     // The screens are NOT const on purpose: Flutter skips rebuilding a const
     // widget, and the screens must rebuild when the state changes
     // (favorites, language...). Their State (and _loading) is kept.

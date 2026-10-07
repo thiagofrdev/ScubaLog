@@ -116,6 +116,24 @@ class StateManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Android back button: does the same as the back arrow of each screen.
+  /// Tabs go back to Explore. (On Explore the app closes; see MainScreen.)
+  void goBack() {
+    switch (_display) {
+      case InDisplay.diveDetails:
+        closeDetails();
+      case InDisplay.diveForm:
+        closeDiveForm();
+      case InDisplay.login:
+      case InDisplay.myLogbook:
+      case InDisplay.statistics:
+        showExplore();
+      case InDisplay.splash:
+      case InDisplay.explore:
+        break; // nothing to do while loading / the app closes on Explore
+    }
+  }
+
   /// Back button of the details screen.
   void closeDetails() {
     _display = _detailsOrigin;
