@@ -54,7 +54,7 @@
           "waterTempCelsius": 27,
           "visibilityMeters": 30,
           "gasType": "Nitrox 32",
-          "image": "dive_1.jpg"
+          "image": "dive_8.jpg"
         },
         {
           "id": 5,
@@ -64,7 +64,7 @@
           "bottomTimeMinutes": 55,
           "waterTempCelsius": 27,
           "visibilityMeters": 25,
-          "image": "dive_2.jpg"
+          "image": "dive_1.jpg"
         },
         {
           "id": 6,
@@ -90,7 +90,7 @@
           "equipment": "Roupa 5 mm, lanterna principal e reserva",
           "weightKg": 6,
           "seaConditions": "Calm",
-          "image": "dive_3.jpg"
+          "image": "dive_9.jpg"
         }
       ]
     },
@@ -133,7 +133,7 @@
           "equipment": "Roupa 7 mm, lanterna",
           "weightKg": 9,
           "seaConditions": "Rough",
-          "image": "dive_4.jpg"
+          "image": "dive_8.jpg"
         },
         {
           "id": 11,
@@ -144,7 +144,7 @@
           "waterTempCelsius": 28,
           "gasType": "Air",
           "seaConditions": "Calm",
-          "image": "dive_1.jpg"
+          "image": "dive_5.jpg"
         },
         {
           "id": 12,

@@ -35,7 +35,24 @@ Na tela de login, tocar numa conta de teste preenche os campos automaticamente.
 
 - Os mergulhos são lidos de `assets/json/public_dives.json` e `assets/json/user_dives.json` quando o app abre.
 - Tudo o que muda durante o uso, como os favoritos, fica **só em memória**. Ao fechar o app, os dados voltam ao que está nos JSON. Isso é intencional: o back-end é tema da Avaliação II.
-- As imagens em `assets/images/` são placeholders e podem ser trocadas por fotos reais, desde que os nomes dos arquivos continuem os mesmos.
+- As fotos em `assets/images/` vêm do Wikimedia Commons (créditos abaixo) e podem ser trocadas, desde que os nomes dos arquivos continuem os mesmos.
+
+## Créditos das imagens
+
+Todas as fotos vêm do [Wikimedia Commons](https://commons.wikimedia.org). Elas foram recortadas e redimensionadas para o app.
+
+| Arquivo | Foto | Autor | Licença |
+|---------|------|-------|---------|
+| `dive_1.jpg` | [Parque Nacional Marinho de Fernando de Noronha](https://commons.wikimedia.org/wiki/File:Parque_Nacional_Marinho_de_Fernando_de_Noronha_-_Jo%C3%A3o_Paulo_Marques_DAndretta_12.jpg) | João D'Andretta | CC BY-SA 4.0 |
+| `dive_2.jpg` | [Scuba Diver](https://commons.wikimedia.org/wiki/File:Scuba_Diver.jpg) | Dr. Ondřej Havelka | CC BY-SA 4.0 |
+| `dive_3.jpg` | [FGBNMS diver fish circle](https://commons.wikimedia.org/wiki/File:FGBNMS_-_diver_fish_circle_-_Emma_Hickerson_NOAA_(27026785561).jpg) | Emma Hickerson / NOAA | Domínio público |
+| `dive_4.jpg` | [Aquatic animal coral diver](https://commons.wikimedia.org/wiki/File:Aquatic_animal_coral_diver_-_Credit_to_https_homegets.com_(49005454818).jpg) | David Stewart | CC BY 2.0 |
+| `dive_5.jpg` | [NOAA diver photographing reef Tutuila](https://commons.wikimedia.org/wiki/File:NOAA_diver_photographing_reef_Tutuila_2023.png) | NOAA Fisheries / Jeff Milisen | Domínio público |
+| `dive_6.jpg` | [Female scuba diver swims with a young male Manta ray](https://commons.wikimedia.org/wiki/File:Female_scuba_diver_swims_with_a_young_male_Manta_ray_-_Kona_district,_Hawaii.jpg) | Steve Dunleavy | CC BY 2.0 |
+| `dive_7.jpg` | [Hammerhead school in Galapagos](https://commons.wikimedia.org/wiki/File:Bogenstirn-Hammerhaie_Sphyrna_lewini_Schule_in_Galapagos.jpg) | kdaniel20816 | CC0 |
+| `dive_8.jpg` | [FKNMS diver over shipwreck](https://commons.wikimedia.org/wiki/File:FKNMS_diver_over_shipwreck_(48770613618).jpg) | National Marine Sanctuaries / NOAA | Domínio público |
+| `dive_9.jpg` | [Diver and sea turtle](https://commons.wikimedia.org/wiki/File:Diver_and_seaturle.jpg) | Kstranger | CC0 |
+| `default_dive.jpg` | [Giant oceanic manta ray with diver](https://commons.wikimedia.org/wiki/File:Giant_oceanic_manta_ray_with_diver.jpg) | Elias Levy | CC BY 2.0 |
 
 ## Estrutura
 

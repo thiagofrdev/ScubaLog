@@ -75,7 +75,7 @@
       "endPressureBar": 70,
       "buddy": "Omar Hassan",
       "seaConditions": "Calm",
-      "image": "dive_1.jpg"
+      "image": "dive_9.jpg"
     },
     {
       "id": 106,
@@ -84,7 +84,7 @@
       "date": "2026-02-11",
       "maxDepthMeters": 25.0,
       "bottomTimeMinutes": 48,
-      "image": "dive_2.jpg"
+      "image": "dive_5.jpg"
     },
     {
       "id": 107,
@@ -101,7 +101,7 @@
       "equipment": "Roupa curta 3 mm",
       "weightKg": 4,
       "seaConditions": "Calm",
-      "image": "dive_3.jpg"
+      "image": "dive_6.jpg"
     },
     {
       "id": 108,
@@ -114,7 +114,7 @@
       "waterTempCelsius": 21,
       "visibilityMeters": 18,
       "seaConditions": "Rough",
-      "image": "dive_4.jpg"
+      "image": "dive_7.jpg"
     }
   ]
 }
