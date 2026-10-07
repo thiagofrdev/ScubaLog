@@ -2,11 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:scubalog/authenticator.dart';
 import 'package:scubalog/models/dive.dart';
+import 'package:scubalog/models/user.dart';
 import 'package:scubalog/state_manager.dart';
 import 'package:scubalog/translations.dart';
 import 'package:scubalog/units.dart';
 
 void main() {
+  // Needed to read the JSON assets (rootBundle) inside the tests
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   // tr() and the formatters read the language from the global appState
   setUp(() => appState = StateManager());
 
@@ -68,6 +72,49 @@ void main() {
     for (final language in AppLanguage.values) {
       expect(translationKeys(language), portugueseKeys, reason: '$language');
     }
+  });
+
+  test('Imperial values typed in the form go back to metric', () {
+    appState.setUnitSystem(UnitSystem.imperial);
+    expect(lengthFromDisplay(lengthToDisplay(21.5)), 21.5);
+    expect(temperatureFromDisplay(80.6), 27.0);
+    expect(weightFromDisplay(weightToDisplay(6)), 6.0);
+    expect(pressureFromDisplay(2901), 200);
+  });
+
+  test('Add, update and delete a dive (only in memory)', () async {
+    await appState.initialize(); // reads the JSON files from the assets
+    appState.login(User(1, 'Ana Costa', 'ana@scubalog.com'));
+    final before = appState.myDives.length;
+
+    final newDive = Dive(
+      id: appState.nextDiveId(),
+      location: 'Ilha Grande, RJ',
+      date: '2026-10-04',
+      maxDepthMeters: 15,
+      bottomTimeMinutes: 40,
+      ownerId: 1,
+    );
+    expect(newDive.id, 109); // biggest id in the JSON files is 108 (public)
+
+    appState.addDive(newDive);
+    expect(appState.myDives.length, before + 1);
+    expect(appState.myDives.first.location, 'Ilha Grande, RJ'); // newest
+
+    appState.updateDive(Dive(
+      id: newDive.id,
+      location: 'Ilha Grande, RJ',
+      date: '2026-10-04',
+      maxDepthMeters: 15,
+      bottomTimeMinutes: 55,
+      ownerId: 1,
+    ));
+    expect(appState.myDives.first.bottomTimeMinutes, 55);
+
+    appState.toggleFavorite(newDive.id);
+    appState.deleteDive(newDive);
+    expect(appState.myDives.length, before);
+    expect(appState.isFavorite(newDive.id), isFalse);
   });
 
   test('Authenticator accepts only the right credentials', () async {
