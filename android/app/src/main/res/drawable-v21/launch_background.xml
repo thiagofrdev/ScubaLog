@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launch screen before Flutter starts (Android < 12): plain app blue -->
+<!-- Launch screen before Flutter starts (Android < 12): app background color -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/splash_background" />
 </layer-list>

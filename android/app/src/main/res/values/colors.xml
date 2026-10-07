@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Same blue as the app theme's primary color (used by the in-app splash) -->
-    <color name="splash_background">#31628D</color>
+    <!-- Same as the app theme's background (colorScheme.surface, light),
+         so the Android launch screen and the in-app splash look the same -->
+    <color name="splash_background">#F7F9FF</color>
 </resources>

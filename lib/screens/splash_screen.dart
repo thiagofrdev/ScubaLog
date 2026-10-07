@@ -19,6 +19,10 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _start() async {
+    // Android keeps its own launch screen until Flutter draws the first
+    // frame, so the 2 seconds only start counting once this screen is visible
+    await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+
     // Loads the data and waits at least 2 seconds, both at the same time,
     // so the splash does not just blink on fast devices.
     await Future.wait([
@@ -33,34 +37,43 @@ class _SplashScreenState extends State<SplashScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
+    // The logo stays exactly in the center, where Android draws the app icon
+    // on its own launch screen, so the change between both is not noticed.
     return Scaffold(
-      backgroundColor: colors.primary,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.scuba_diving, size: 96, color: colors.onPrimary),
-            const SizedBox(height: 16),
-            Text(
-              'ScubaLog',
-              style: textTheme.headlineLarge?.copyWith(
-                color: colors.onPrimary,
-                fontWeight: FontWeight.bold,
-              ),
+      body: Stack(
+        children: [
+          Center(
+            child: Image.asset('assets/images/app_logo.png', width: 160),
+          ),
+          Align(
+            alignment: const Alignment(0, 0.6), // below the logo
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'ScubaLog',
+                  style: textTheme.headlineLarge?.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Text(
+                    tr('splashTagline'),
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 32),
+                const CircularProgressIndicator(),
+              ],
             ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: Text(
-                tr('splashTagline'),
-                textAlign: TextAlign.center,
-                style: textTheme.bodyLarge?.copyWith(color: colors.onPrimary),
-              ),
-            ),
-            const SizedBox(height: 40),
-            CircularProgressIndicator(color: colors.onPrimary),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
