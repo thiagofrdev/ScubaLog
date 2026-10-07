@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../components/dive_image.dart';
 import '../components/loading_indicator.dart';
 import '../components/main_scaffold.dart';
+import '../components/stat_card.dart';
 import '../models/dive.dart';
 import '../state_manager.dart';
 import '../translations.dart';
@@ -78,10 +79,6 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
 
     // Only the optional fields that were filled are shown
     final rows = <Widget>[
-      _infoRow(Icons.arrow_downward, tr('maxDepth'),
-          '${formatNumber(dive.maxDepthMeters)} m'),
-      _infoRow(Icons.timer_outlined, tr('bottomTime'),
-          '${dive.bottomTimeMinutes} min'),
       if (dive.waterTempCelsius != null)
         _infoRow(Icons.thermostat, tr('waterTemp'),
             '${formatNumber(dive.waterTempCelsius!)} °C'),
@@ -129,7 +126,39 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Card(child: Column(children: rows)),
+              // The two required numbers get a highlight, side by side
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: StatCard(
+                        icon: Icons.arrow_downward,
+                        value: '${formatNumber(dive.maxDepthMeters)} m',
+                        label: tr('maxDepth'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: StatCard(
+                        icon: Icons.timer_outlined,
+                        value: '${dive.bottomTimeMinutes} min',
+                        label: tr('bottomTime'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (rows.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Column(children: rows),
+                  ),
+                ),
+              ],
               if (dive.notes != null) ...[
                 const SizedBox(height: 16),
                 Text(tr('notes'), style: textTheme.titleMedium),
@@ -146,8 +175,10 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
   // Value on top and the label below, so long texts can wrap
   Widget _infoRow(IconData icon, String label, String value) {
     return ListTile(
+      dense: true,
+      visualDensity: VisualDensity.compact,
       leading: Icon(icon),
-      title: Text(value),
+      title: Text(value, style: Theme.of(context).textTheme.bodyLarge),
       subtitle: Text(label),
     );
   }
