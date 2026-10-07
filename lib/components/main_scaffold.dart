@@ -41,12 +41,29 @@ class MainScaffold extends StatelessWidget {
               ),
         actions: [
           ...actions,
+          _languageMenu(),
           if (isTabScreen) _accountAction(context),
         ],
       ),
       body: body,
       bottomNavigationBar:
           isTabScreen && appState.isLoggedIn ? _bottomBar() : null,
+    );
+  }
+
+  Widget _languageMenu() {
+    return PopupMenuButton<AppLanguage>(
+      tooltip: tr('language'),
+      icon: const Icon(Icons.language),
+      onSelected: appState.setLanguage,
+      itemBuilder: (context) => [
+        for (final language in AppLanguage.values)
+          CheckedPopupMenuItem(
+            value: language,
+            checked: language == appState.language,
+            child: Text(languageNames[language]!),
+          ),
+      ],
     );
   }
 
