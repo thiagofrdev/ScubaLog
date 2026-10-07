@@ -77,6 +77,8 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
 
     // Public dives have a diver name; the user's own dives belong to them
     final diver = dive.diverName ?? appState.user?.name;
+    // Only the owner can change the dive (public dives have no owner)
+    final isOwner = dive.ownerId != null && dive.ownerId == appState.user?.id;
 
     // Only the optional fields that were filled are shown
     final rows = <Widget>[
@@ -127,6 +129,10 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
                   color: colors.onSurfaceVariant,
                 ),
               ),
+              if (isOwner) ...[
+                const SizedBox(height: 12),
+                _ownerActions(dive),
+              ],
               const SizedBox(height: 16),
               // The two required numbers get a highlight, side by side
               IntrinsicHeight(
@@ -169,6 +175,18 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
               ],
             ],
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _ownerActions(Dive dive) {
+    return Row(
+      children: [
+        OutlinedButton.icon(
+          onPressed: () => appState.showDiveForm(dive: dive),
+          icon: const Icon(Icons.edit_outlined),
+          label: Text(tr('edit')),
         ),
       ],
     );

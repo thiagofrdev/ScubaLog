@@ -52,6 +52,13 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'invalidNumber': 'Número inválido',
     'mustBePositive': 'Deve ser maior que zero',
     'maxValue': 'Máximo: {max}',
+    // Edit / delete
+    'edit': 'Editar',
+    'delete': 'Excluir',
+    'cancel': 'Cancelar',
+    'deleteTitle': 'Excluir mergulho?',
+    'deleteMessage': 'O mergulho em {location} será removido do seu logbook.',
+    'diveDeleted': 'Mergulho excluído.',
     // Details
     'detailsTitle': 'Detalhes',
     'diveNotFound': 'Mergulho não encontrado.',
@@ -131,6 +138,13 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'invalidNumber': 'Invalid number',
     'mustBePositive': 'Must be greater than zero',
     'maxValue': 'Maximum: {max}',
+    // Edit / delete
+    'edit': 'Edit',
+    'delete': 'Delete',
+    'cancel': 'Cancel',
+    'deleteTitle': 'Delete dive?',
+    'deleteMessage': 'The dive at {location} will be removed from your logbook.',
+    'diveDeleted': 'Dive deleted.',
     // Details
     'detailsTitle': 'Details',
     'diveNotFound': 'Dive not found.',
@@ -210,6 +224,13 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'invalidNumber': 'Número inválido',
     'mustBePositive': 'Debe ser mayor que cero',
     'maxValue': 'Máximo: {max}',
+    // Edit / delete
+    'edit': 'Editar',
+    'delete': 'Eliminar',
+    'cancel': 'Cancelar',
+    'deleteTitle': '¿Eliminar inmersión?',
+    'deleteMessage': 'La inmersión en {location} se quitará de tu logbook.',
+    'diveDeleted': 'Inmersión eliminada.',
     // Details
     'detailsTitle': 'Detalles',
     'diveNotFound': 'Inmersión no encontrada.',
