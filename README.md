@@ -3,8 +3,10 @@
 Diário digital de mergulhos (logbook) feito em Flutter para a disciplina de Programação Móvel do IFBA, na Avaliação I. É só front-end: os dados vêm de arquivos JSON estáticos.
 
 - **Visitante:** vê os mergulhos públicos de outros mergulhadores e os detalhes de cada um.
-- **Usuário logado:** tem o seu próprio logbook, vê estatísticas dos seus mergulhos, pode favoritar mergulhos e sair (logoff) pelo menu da conta.
-- **Idiomas:** português (padrão), inglês e espanhol. Para trocar, use o botão 🌐 na barra superior. As traduções ficam em `lib/translations.dart`.
+- **Usuário logado:** tem o seu próprio logbook e pode adicionar (botão **+**), editar e excluir os próprios mergulhos. Também vê estatísticas dos seus mergulhos, pode favoritar mergulhos e sai (logoff) pelo menu da conta.
+- **Preferências** (botão ⚙️ na barra superior):
+  - idioma: português (padrão), inglês ou espanhol. As traduções ficam em `lib/translations.dart`.
+  - unidades: sistema métrico (m, °C, kg, bar) ou imperial (ft, °F, lb, psi). Os dados ficam sempre em métrico; a conversão é feita só na exibição e no formulário, em `lib/units.dart`.
 
 ## Pré-requisitos
 
@@ -34,7 +36,7 @@ Na tela de login, tocar numa conta de teste preenche os campos automaticamente.
 ## Sobre os dados
 
 - Os mergulhos são lidos de `assets/json/public_dives.json` e `assets/json/user_dives.json` quando o app abre.
-- Tudo o que muda durante o uso, como os favoritos, fica **só em memória**. Ao fechar o app, os dados voltam ao que está nos JSON. Isso é intencional: o back-end é tema da Avaliação II.
+- Tudo o que muda durante o uso (mergulhos adicionados, editados ou excluídos, favoritos, idioma e unidades) fica **só em memória**. Ao fechar o app, os dados voltam ao que está nos JSON. Isso é intencional: o back-end é tema da Avaliação II.
 - As fotos em `assets/images/` vêm do Wikimedia Commons (créditos abaixo) e podem ser trocadas, desde que os nomes dos arquivos continuem os mesmos.
 
 ## Créditos das imagens
@@ -61,8 +63,9 @@ lib/
 ├── main.dart            # app + MainScreen (troca de telas pelo enum)
 ├── state_manager.dart   # enum InDisplay + StateManager (provider)
 ├── authenticator.dart   # login simulado
-├── translations.dart    # textos em PT/EN/ES + formatação de datas e números
+├── translations.dart    # textos em PT/EN/ES + formatação de datas
+├── units.dart           # sistema métrico/imperial: conversões e formatação de números
 ├── models/              # User, Dive
-├── screens/             # splash, explorar, detalhes, login, meu logbook, estatísticas
+├── screens/             # splash, explorar, detalhes, login, meu logbook, estatísticas, formulário
 └── components/          # DiveCard, DiveImage, StatCard, LoadingIndicator, MainScaffold
 ```
