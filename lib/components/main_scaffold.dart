@@ -14,6 +14,9 @@ class MainScaffold extends StatelessWidget {
   // (used by the screens that are not tabs: details and login).
   final VoidCallback? onBack;
   final List<Widget> actions;
+  final Widget? floatingActionButton;
+  // The form hides it: changing units while typing would mix up the values
+  final bool showPreferences;
 
   const MainScaffold({
     super.key,
@@ -21,6 +24,8 @@ class MainScaffold extends StatelessWidget {
     required this.body,
     this.onBack,
     this.actions = const [],
+    this.floatingActionButton,
+    this.showPreferences = true,
   });
 
   // Screens reachable from the bottom bar, in the order of the tabs
@@ -46,11 +51,12 @@ class MainScaffold extends StatelessWidget {
               ),
         actions: [
           ...actions,
-          _preferencesMenu(),
+          if (showPreferences) _preferencesMenu(),
           if (isTabScreen) _accountAction(context),
         ],
       ),
       body: body,
+      floatingActionButton: floatingActionButton,
       bottomNavigationBar:
           isTabScreen && appState.isLoggedIn ? _bottomBar() : null,
     );

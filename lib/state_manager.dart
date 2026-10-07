@@ -10,7 +10,15 @@ import 'units.dart';
 
 /// Which screen is being shown. There is no Navigator: changing this value
 /// and calling notifyListeners() is what switches screens.
-enum InDisplay { splash, explore, diveDetails, login, myLogbook, statistics }
+enum InDisplay {
+  splash,
+  explore,
+  diveDetails,
+  login,
+  myLogbook,
+  statistics,
+  diveForm,
+}
 
 class StateManager extends ChangeNotifier {
   InDisplay _display = InDisplay.splash;
@@ -26,6 +34,9 @@ class StateManager extends ChangeNotifier {
   // Screen that opened the details, so "back" returns to it
   InDisplay _detailsOrigin = InDisplay.explore;
 
+  // Dive being edited in the form (null = the form creates a new dive)
+  Dive? _editingDive;
+
   // userId -> ids of the favorite dives. Kept during the whole session,
   // so the favorites are still there after a logout and a new login.
   final Map<int, Set<int>> _favorites = {};
@@ -36,6 +47,7 @@ class StateManager extends ChangeNotifier {
   AppLanguage get language => _language;
   UnitSystem get unitSystem => _unitSystem;
   List<Dive> get publicDives => _publicDives;
+  Dive? get editingDive => _editingDive;
 
   /// Dives of the logged user, most recent first.
   List<Dive> get myDives {
@@ -46,15 +58,26 @@ class StateManager extends ChangeNotifier {
     return dives;
   }
 
+  List<Dive> get _allDives => [
+        ..._publicDives,
+        for (final dives in _userDives.values) ...dives,
+      ];
+
   Dive? get selectedDive {
-    final allDives = [
-      ..._publicDives,
-      for (final dives in _userDives.values) ...dives,
-    ];
-    for (final dive in allDives) {
+    for (final dive in _allDives) {
       if (dive.id == _selectedDiveId) return dive;
     }
     return null;
+  }
+
+  /// Id for a new dive: the biggest id of all lists + 1, so it never
+  /// collides with another dive (or with the favorites, which use ids).
+  int nextDiveId() {
+    var maxId = 0;
+    for (final dive in _allDives) {
+      if (dive.id > maxId) maxId = dive.id;
+    }
+    return maxId + 1;
   }
 
   /// Reads the JSON files into memory. Called once by the splash screen.
@@ -109,6 +132,38 @@ class StateManager extends ChangeNotifier {
 
   void showStatistics() {
     _display = InDisplay.statistics;
+    notifyListeners();
+  }
+
+  /// Opens the form. With a [dive] it edits that dive, without it creates one.
+  void showDiveForm({Dive? dive}) {
+    _editingDive = dive;
+    _display = InDisplay.diveForm;
+    notifyListeners();
+  }
+
+  /// Back button of the form: returns to where the form was opened from.
+  void closeDiveForm() {
+    _display = _editingDive == null ? InDisplay.myLogbook : InDisplay.diveDetails;
+    _editingDive = null;
+    notifyListeners();
+  }
+
+  // The changes below stay only in memory: the JSON files are never written,
+  // so restarting the app brings back the original data.
+
+  void addDive(Dive dive) {
+    _userDives.putIfAbsent(dive.ownerId!, () => []).add(dive);
+    _display = InDisplay.myLogbook;
+    notifyListeners();
+  }
+
+  void updateDive(Dive dive) {
+    final dives = _userDives[dive.ownerId]!;
+    final index = dives.indexWhere((item) => item.id == dive.id);
+    dives[index] = dive;
+    _editingDive = null;
+    _display = InDisplay.diveDetails; // back to the details of the same dive
     notifyListeners();
   }
 

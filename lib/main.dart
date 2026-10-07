@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'screens/dive_details_screen.dart';
+import 'screens/dive_form_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/my_logbook_screen.dart';
@@ -72,6 +73,8 @@ class MainScreen extends StatelessWidget {
         return MyLogbookScreen();
       case InDisplay.statistics:
         return StatisticsScreen();
+      case InDisplay.diveForm:
+        return DiveFormScreen();
     }
   }
 }

@@ -42,14 +42,23 @@ class _MyLogbookScreenState extends State<MyLogbookScreen> {
       body = _emptyState(context);
     } else {
       body = ListView.builder(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        // Extra space at the bottom so the + button does not cover the last card
+        padding: const EdgeInsets.only(top: 8, bottom: 88),
         itemCount: dives.length,
         itemBuilder: (context, index) =>
             DiveCard(dive: dives[index], origin: InDisplay.myLogbook),
       );
     }
 
-    return MainScaffold(title: tr('myLogbookTitle'), body: body);
+    return MainScaffold(
+      title: tr('myLogbookTitle'),
+      body: body,
+      floatingActionButton: FloatingActionButton(
+        tooltip: tr('newDive'),
+        onPressed: () => appState.showDiveForm(),
+        child: const Icon(Icons.add),
+      ),
+    );
   }
 
   Widget _emptyState(BuildContext context) {
