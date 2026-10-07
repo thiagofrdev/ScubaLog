@@ -9,7 +9,7 @@ import 'translations.dart';
 
 /// Which screen is being shown. There is no Navigator: changing this value
 /// and calling notifyListeners() is what switches screens.
-enum InDisplay { splash, explore, diveDetails, login, myLogbook }
+enum InDisplay { splash, explore, diveDetails, login, myLogbook, statistics }
 
 class StateManager extends ChangeNotifier {
   InDisplay _display = InDisplay.splash;
@@ -101,6 +101,11 @@ class StateManager extends ChangeNotifier {
 
   void showMyLogbook() {
     _display = InDisplay.myLogbook;
+    notifyListeners();
+  }
+
+  void showStatistics() {
+    _display = InDisplay.statistics;
     notifyListeners();
   }
 

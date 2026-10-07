@@ -23,7 +23,11 @@ class MainScaffold extends StatelessWidget {
   });
 
   // Screens reachable from the bottom bar, in the order of the tabs
-  static const _tabs = [InDisplay.explore, InDisplay.myLogbook];
+  static const _tabs = [
+    InDisplay.explore,
+    InDisplay.myLogbook,
+    InDisplay.statistics,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -121,10 +125,13 @@ class MainScaffold extends StatelessWidget {
     return BottomNavigationBar(
       currentIndex: _tabs.indexOf(appState.display),
       onTap: (index) {
-        if (_tabs[index] == InDisplay.explore) {
-          appState.showExplore();
-        } else {
-          appState.showMyLogbook();
+        switch (_tabs[index]) {
+          case InDisplay.explore:
+            appState.showExplore();
+          case InDisplay.myLogbook:
+            appState.showMyLogbook();
+          default:
+            appState.showStatistics();
         }
       },
       items: [
@@ -135,6 +142,10 @@ class MainScaffold extends StatelessWidget {
         BottomNavigationBarItem(
           icon: const Icon(Icons.menu_book),
           label: tr('myLogbookTitle'),
+        ),
+        BottomNavigationBarItem(
+          icon: const Icon(Icons.bar_chart),
+          label: tr('statisticsTitle'),
         ),
       ],
     );

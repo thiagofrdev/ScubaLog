@@ -30,6 +30,7 @@ void main() {
     expect(formatDate('2026-03-04'), '04/03/2026');
     expect(formatNumber(18.0), '18');
     expect(formatNumber(28.5), '28,5');
+    expect(formatDecimal(16), '16,0');
 
     appState.setLanguage(AppLanguage.en);
     expect(formatDate('2026-03-04'), '03/04/2026');

@@ -70,6 +70,7 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'lastDive': 'Último mergulho',
     'favoriteSpot': 'Local mais frequente',
     'divesCount': '{count} mergulhos',
+    'oneDive': '1 mergulho',
     'emptyStatisticsText': 'Registre mergulhos para ver suas estatísticas.',
   },
   AppLanguage.en: {
@@ -129,6 +130,7 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'lastDive': 'Last dive',
     'favoriteSpot': 'Most frequent spot',
     'divesCount': '{count} dives',
+    'oneDive': '1 dive',
     'emptyStatisticsText': 'Log some dives to see your statistics.',
   },
   AppLanguage.es: {
@@ -188,6 +190,7 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'lastDive': 'Última inmersión',
     'favoriteSpot': 'Lugar más frecuente',
     'divesCount': '{count} inmersiones',
+    'oneDive': '1 inmersión',
     'emptyStatisticsText': 'Registra inmersiones para ver tus estadísticas.',
   },
 };
@@ -223,9 +226,14 @@ String formatDate(String isoDate) {
   return '${parts[2]}/${parts[1]}/${parts[0]}';
 }
 
-/// Shows "18" instead of "18.0". Portuguese and Spanish use a decimal comma.
+/// Shows "18" instead of "18.0", but keeps "28,5".
 String formatNumber(double value) {
   if (value == value.roundToDouble()) return value.toInt().toString();
+  return formatDecimal(value);
+}
+
+/// Always one decimal place: "16,0". Portuguese and Spanish use a comma.
+String formatDecimal(double value) {
   final text = value.toStringAsFixed(1);
   return appState.language == AppLanguage.en ? text : text.replaceAll('.', ',');
 }

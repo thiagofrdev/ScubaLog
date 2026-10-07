@@ -6,6 +6,7 @@ import 'screens/explore_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/my_logbook_screen.dart';
 import 'screens/splash_screen.dart';
+import 'screens/statistics_screen.dart';
 import 'state_manager.dart';
 
 void main() {
@@ -56,6 +57,8 @@ class MainScreen extends StatelessWidget {
         return LoginScreen();
       case InDisplay.myLogbook:
         return MyLogbookScreen();
+      case InDisplay.statistics:
+        return StatisticsScreen();
     }
   }
 }
