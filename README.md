@@ -3,7 +3,8 @@
 Diário digital de mergulhos (logbook) feito em Flutter para a disciplina de Programação Móvel do IFBA, na Avaliação I. É só front-end: os dados vêm de arquivos JSON estáticos.
 
 - **Visitante:** vê os mergulhos públicos de outros mergulhadores e os detalhes de cada um.
-- **Usuário logado:** tem o seu próprio logbook, pode favoritar mergulhos e sair (logoff) pelo menu da conta.
+- **Usuário logado:** tem o seu próprio logbook, vê estatísticas dos seus mergulhos, pode favoritar mergulhos e sair (logoff) pelo menu da conta.
+- **Idiomas:** português (padrão), inglês e espanhol. Para trocar, use o botão 🌐 na barra superior. As traduções ficam em `lib/translations.dart`.
 
 ## Pré-requisitos
 
@@ -43,7 +44,8 @@ lib/
 ├── main.dart            # app + MainScreen (troca de telas pelo enum)
 ├── state_manager.dart   # enum InDisplay + StateManager (provider)
 ├── authenticator.dart   # login simulado
+├── translations.dart    # textos em PT/EN/ES + formatação de datas e números
 ├── models/              # User, Dive
-├── screens/             # splash, explorar, detalhes, login, meu logbook
-└── components/          # DiveCard, DiveImage, LoadingIndicator, MainScaffold
+├── screens/             # splash, explorar, detalhes, login, meu logbook, estatísticas
+└── components/          # DiveCard, DiveImage, StatCard, LoadingIndicator, MainScaffold
 ```
