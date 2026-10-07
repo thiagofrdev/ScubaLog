@@ -181,6 +181,8 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
   }
 
   Widget _ownerActions(Dive dive) {
+    final colors = Theme.of(context).colorScheme;
+
     return Row(
       children: [
         OutlinedButton.icon(
@@ -188,8 +190,51 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
           icon: const Icon(Icons.edit_outlined),
           label: Text(tr('edit')),
         ),
+        const SizedBox(width: 8),
+        TextButton.icon(
+          onPressed: () => _confirmDelete(dive),
+          style: TextButton.styleFrom(foregroundColor: colors.error),
+          icon: const Icon(Icons.delete_outline),
+          label: Text(tr('delete')),
+        ),
       ],
     );
+  }
+
+  Future<void> _confirmDelete(Dive dive) async {
+    final colors = Theme.of(context).colorScheme;
+
+    // showDialog returns the value passed to Navigator.pop: true = delete.
+    // (Navigator is used only to close dialogs; screens change through the
+    // state manager.)
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.delete_outline),
+        title: Text(tr('deleteTitle')),
+        content: Text(tr('deleteMessage', {'location': dive.location})),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(tr('cancel')),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.error,
+              foregroundColor: colors.onError,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(tr('delete')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    // Taken before the screen changes, to show the message afterwards
+    final messenger = ScaffoldMessenger.of(context);
+    appState.deleteDive(dive);
+    messenger.showSnackBar(SnackBar(content: Text(tr('diveDeleted'))));
   }
 
   // Value on top and the label below, so long texts can wrap

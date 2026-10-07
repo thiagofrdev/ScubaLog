@@ -167,6 +167,16 @@ class StateManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  void deleteDive(Dive dive) {
+    _userDives[dive.ownerId]!.removeWhere((item) => item.id == dive.id);
+    // A deleted dive cannot stay in anyone's favorites
+    for (final favorites in _favorites.values) {
+      favorites.remove(dive.id);
+    }
+    _display = InDisplay.myLogbook;
+    notifyListeners();
+  }
+
   void login(User user) {
     _user = user;
     _display = InDisplay.myLogbook;
