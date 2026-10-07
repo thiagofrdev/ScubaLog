@@ -6,6 +6,7 @@ import '../components/stat_card.dart';
 import '../models/dive.dart';
 import '../state_manager.dart';
 import '../translations.dart';
+import '../units.dart';
 
 /// Numbers about the logged user's dives. They are calculated from the
 /// current list, so they change when a dive is added, edited or deleted.
@@ -90,12 +91,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         _pair(
           StatCard(
             icon: Icons.arrow_downward,
-            value: '${formatNumber(maxDepth)} m',
+            value: formatLength(maxDepth),
             label: tr('maxDepth'),
           ),
           StatCard(
             icon: Icons.straighten,
-            value: '${formatDecimal(averageDepth)} m',
+            value: formatLength(averageDepth, fixedDecimal: true),
             label: tr('averageDepth'),
           ),
         ),

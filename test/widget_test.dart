@@ -4,6 +4,7 @@ import 'package:scubalog/authenticator.dart';
 import 'package:scubalog/models/dive.dart';
 import 'package:scubalog/state_manager.dart';
 import 'package:scubalog/translations.dart';
+import 'package:scubalog/units.dart';
 
 void main() {
   // tr() and the formatters read the language from the global appState
@@ -26,15 +27,30 @@ void main() {
     expect(dive.ownerId, 7);
   });
 
-  test('Dates and numbers follow the language', () {
+  test('Dates follow the language', () {
     expect(formatDate('2026-03-04'), '04/03/2026');
-    expect(formatNumber(18.0), '18');
-    expect(formatNumber(28.5), '28,5');
-    expect(formatDecimal(16), '16,0');
 
     appState.setLanguage(AppLanguage.en);
     expect(formatDate('2026-03-04'), '03/04/2026');
+  });
+
+  test('Numbers use a decimal dot and hide ".0"', () {
+    expect(formatNumber(18.0), '18');
     expect(formatNumber(28.5), '28.5');
+    expect(formatDecimal(16), '16.0');
+  });
+
+  test('Units are converted only in the imperial system', () {
+    expect(formatLength(18), '18 m');
+    expect(formatTemperature(27), '27 °C');
+    expect(formatPressure(200), '200 bar');
+
+    appState.setUnitSystem(UnitSystem.imperial);
+    expect(formatLength(18), '59.1 ft');
+    expect(formatTemperature(27), '80.6 °F');
+    expect(formatWeight(6), '13.2 lb');
+    expect(formatPressure(200), '2901 psi');
+    expect(formatTankSize(12), '12 L');
   });
 
   test('tr() translates, fills values and translates JSON codes', () {

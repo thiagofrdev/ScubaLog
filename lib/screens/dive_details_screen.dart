@@ -7,6 +7,7 @@ import '../components/stat_card.dart';
 import '../models/dive.dart';
 import '../state_manager.dart';
 import '../translations.dart';
+import '../units.dart';
 
 /// All the information of the selected dive.
 class DiveDetailsScreen extends StatefulWidget {
@@ -81,23 +82,24 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
     final rows = <Widget>[
       if (dive.waterTempCelsius != null)
         _infoRow(Icons.thermostat, tr('waterTemp'),
-            '${formatNumber(dive.waterTempCelsius!)} °C'),
+            formatTemperature(dive.waterTempCelsius!)),
       if (dive.visibilityMeters != null)
         _infoRow(Icons.visibility_outlined, tr('visibility'),
-            '${formatNumber(dive.visibilityMeters!)} m'),
+            formatLength(dive.visibilityMeters!)),
       if (dive.gasType != null)
         _infoRow(Icons.air, tr('gas'), trValue('gas', dive.gasType!)),
       if (dive.tankSizeLiters != null)
         _infoRow(Icons.propane_tank_outlined, tr('tankSize'),
-            '${formatNumber(dive.tankSizeLiters!)} L'),
+            formatTankSize(dive.tankSizeLiters!)),
       if (dive.startPressureBar != null)
         _infoRow(Icons.speed, tr('startPressure'),
-            '${dive.startPressureBar} bar'),
+            formatPressure(dive.startPressureBar!)),
       if (dive.endPressureBar != null)
-        _infoRow(Icons.speed, tr('endPressure'), '${dive.endPressureBar} bar'),
+        _infoRow(Icons.speed, tr('endPressure'),
+            formatPressure(dive.endPressureBar!)),
       if (dive.weightKg != null)
         _infoRow(Icons.fitness_center, tr('weight'),
-            '${formatNumber(dive.weightKg!)} kg'),
+            formatWeight(dive.weightKg!)),
       if (dive.seaConditions != null)
         _infoRow(Icons.waves, tr('seaConditions'),
             trValue('sea', dive.seaConditions!)),
@@ -134,7 +136,7 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
                     Expanded(
                       child: StatCard(
                         icon: Icons.arrow_downward,
-                        value: '${formatNumber(dive.maxDepthMeters)} m',
+                        value: formatLength(dive.maxDepthMeters),
                         label: tr('maxDepth'),
                       ),
                     ),

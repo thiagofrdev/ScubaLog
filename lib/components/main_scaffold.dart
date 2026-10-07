@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../authenticator.dart';
 import '../state_manager.dart';
 import '../translations.dart';
+import '../units.dart';
 
 /// Scaffold shared by the screens: AppBar with login/account menu and,
 /// for logged users, the bottom navigation bar.
@@ -45,7 +46,7 @@ class MainScaffold extends StatelessWidget {
               ),
         actions: [
           ...actions,
-          _languageMenu(),
+          _preferencesMenu(),
           if (isTabScreen) _accountAction(context),
         ],
       ),
@@ -55,17 +56,31 @@ class MainScaffold extends StatelessWidget {
     );
   }
 
-  Widget _languageMenu() {
-    return PopupMenuButton<AppLanguage>(
-      tooltip: tr('language'),
-      icon: const Icon(Icons.language),
-      onSelected: appState.setLanguage,
+  /// Language and unit system. The items have different value types,
+  /// so onSelected checks which kind of option was chosen.
+  Widget _preferencesMenu() {
+    return PopupMenuButton<Object>(
+      tooltip: tr('preferences'),
+      icon: const Icon(Icons.settings_outlined),
+      onSelected: (choice) {
+        if (choice is AppLanguage) appState.setLanguage(choice);
+        if (choice is UnitSystem) appState.setUnitSystem(choice);
+      },
       itemBuilder: (context) => [
+        PopupMenuItem(enabled: false, child: Text(tr('language'))),
         for (final language in AppLanguage.values)
           CheckedPopupMenuItem(
             value: language,
             checked: language == appState.language,
             child: Text(languageNames[language]!),
+          ),
+        const PopupMenuDivider(),
+        PopupMenuItem(enabled: false, child: Text(tr('units'))),
+        for (final unitSystem in UnitSystem.values)
+          CheckedPopupMenuItem(
+            value: unitSystem,
+            checked: unitSystem == appState.unitSystem,
+            child: Text(tr(unitSystem.name)), // 'metric' or 'imperial'
           ),
       ],
     );

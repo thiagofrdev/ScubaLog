@@ -17,7 +17,11 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     // General
     'splashTagline': 'Seu diário de mergulho, sempre com você',
     'back': 'Voltar',
+    'preferences': 'Preferências',
     'language': 'Idioma',
+    'units': 'Unidades',
+    'metric': 'Métrico (m, °C, kg, bar)',
+    'imperial': 'Imperial (ft, °F, lb, psi)',
     'account': 'Conta',
     'login': 'Entrar',
     'logout': 'Sair',
@@ -77,7 +81,11 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     // General
     'splashTagline': 'Your dive log, always with you',
     'back': 'Back',
+    'preferences': 'Preferences',
     'language': 'Language',
+    'units': 'Units',
+    'metric': 'Metric (m, °C, kg, bar)',
+    'imperial': 'Imperial (ft, °F, lb, psi)',
     'account': 'Account',
     'login': 'Log in',
     'logout': 'Log out',
@@ -137,7 +145,11 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     // General
     'splashTagline': 'Tu bitácora de buceo, siempre contigo',
     'back': 'Volver',
+    'preferences': 'Preferencias',
     'language': 'Idioma',
+    'units': 'Unidades',
+    'metric': 'Métrico (m, °C, kg, bar)',
+    'imperial': 'Imperial (ft, °F, lb, psi)',
     'account': 'Cuenta',
     'login': 'Entrar',
     'logout': 'Salir',
@@ -224,16 +236,4 @@ String formatDate(String isoDate) {
     return '${parts[1]}/${parts[2]}/${parts[0]}';
   }
   return '${parts[2]}/${parts[1]}/${parts[0]}';
-}
-
-/// Shows "18" instead of "18.0", but keeps "28,5".
-String formatNumber(double value) {
-  if (value == value.roundToDouble()) return value.toInt().toString();
-  return formatDecimal(value);
-}
-
-/// Always one decimal place: "16,0". Portuguese and Spanish use a comma.
-String formatDecimal(double value) {
-  final text = value.toStringAsFixed(1);
-  return appState.language == AppLanguage.en ? text : text.replaceAll('.', ',');
 }

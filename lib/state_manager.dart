@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'models/dive.dart';
 import 'models/user.dart';
 import 'translations.dart';
+import 'units.dart';
 
 /// Which screen is being shown. There is no Navigator: changing this value
 /// and calling notifyListeners() is what switches screens.
@@ -15,6 +16,7 @@ class StateManager extends ChangeNotifier {
   InDisplay _display = InDisplay.splash;
   User? _user; // null = guest
   AppLanguage _language = AppLanguage.pt;
+  UnitSystem _unitSystem = UnitSystem.metric;
 
   // Data loaded from the JSON files. Changes stay only in memory.
   List<Dive> _publicDives = [];
@@ -32,6 +34,7 @@ class StateManager extends ChangeNotifier {
   User? get user => _user;
   bool get isLoggedIn => _user != null;
   AppLanguage get language => _language;
+  UnitSystem get unitSystem => _unitSystem;
   List<Dive> get publicDives => _publicDives;
 
   /// Dives of the logged user, most recent first.
@@ -125,6 +128,11 @@ class StateManager extends ChangeNotifier {
   /// to show them in the new language.
   void setLanguage(AppLanguage language) {
     _language = language;
+    notifyListeners();
+  }
+
+  void setUnitSystem(UnitSystem unitSystem) {
+    _unitSystem = unitSystem;
     notifyListeners();
   }
 

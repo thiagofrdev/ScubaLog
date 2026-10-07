@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/dive.dart';
 import '../state_manager.dart';
 import '../translations.dart';
+import '../units.dart';
 import 'dive_image.dart';
 
 /// Card used in the dive lists (Explore and My Logbook).
@@ -44,7 +45,7 @@ class DiveCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           '${formatDate(dive.date)}  •  '
-                          '${formatNumber(dive.maxDepthMeters)} m  •  '
+                          '${formatLength(dive.maxDepthMeters)}  •  '
                           '${dive.bottomTimeMinutes} min',
                           style: textTheme.bodyMedium?.copyWith(
                             color: colors.onSurfaceVariant,
