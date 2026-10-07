@@ -3,10 +3,12 @@
 Diário digital de mergulhos (logbook) feito em Flutter para a disciplina de Programação Móvel do IFBA, na Avaliação I. É só front-end: os dados vêm de arquivos JSON estáticos.
 
 - **Visitante:** vê os mergulhos públicos de outros mergulhadores e os detalhes de cada um.
-- **Usuário logado:** tem o seu próprio logbook e pode adicionar (botão **+**), editar e excluir os próprios mergulhos. Também vê estatísticas dos seus mergulhos, pode favoritar mergulhos e sai (logoff) pelo menu da conta.
+- **Usuário logado:** tem o seu próprio logbook e pode adicionar (botão **+**), editar e excluir os próprios mergulhos. Também vê estatísticas dos seus mergulhos, pode favoritar mergulhos (e filtrar só os favoritos no Explorar) e sai (logoff) pelo menu da conta.
+- **Botão voltar do Android:** volta para a tela anterior, como a seta da barra superior; no Explorar, fecha o app.
 - **Preferências** (botão ⚙️ na barra superior):
   - idioma: português (padrão), inglês ou espanhol. As traduções ficam em `lib/translations.dart`.
   - unidades: sistema métrico (m, °C, kg, bar) ou imperial (ft, °F, lb, psi). Os dados ficam sempre em métrico; a conversão é feita só na exibição e no formulário, em `lib/units.dart`.
+  - tema: automático (segue o celular), claro ou escuro.
 
 ## Pré-requisitos
 
@@ -36,7 +38,7 @@ Na tela de login, tocar numa conta de teste preenche os campos automaticamente.
 ## Sobre os dados
 
 - Os mergulhos são lidos de `assets/json/public_dives.json` e `assets/json/user_dives.json` quando o app abre.
-- Tudo o que muda durante o uso (mergulhos adicionados, editados ou excluídos, favoritos, idioma e unidades) fica **só em memória**. Ao fechar o app, os dados voltam ao que está nos JSON. Isso é intencional: o back-end é tema da Avaliação II.
+- Tudo o que muda durante o uso (mergulhos adicionados, editados ou excluídos, favoritos, idioma, unidades e tema) fica **só em memória**. Ao fechar o app, os dados voltam ao que está nos JSON. Isso é intencional: o back-end é tema da Avaliação II.
 - As fotos em `assets/images/` vêm do Wikimedia Commons (créditos abaixo) e podem ser trocadas, desde que os nomes dos arquivos continuem os mesmos.
 
 ## Créditos das imagens

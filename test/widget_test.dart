@@ -117,6 +117,28 @@ void main() {
     expect(appState.isFavorite(newDive.id), isFalse);
   });
 
+  test('Android back button returns like the back arrow', () {
+    appState.showLogin();
+    appState.goBack();
+    expect(appState.display, InDisplay.explore);
+
+    appState.login(User(1, 'Ana Costa', 'ana@scubalog.com'));
+    appState.showDetails(1, InDisplay.myLogbook);
+    appState.goBack();
+    expect(appState.display, InDisplay.myLogbook); // where the details came from
+
+    appState.showStatistics();
+    appState.goBack();
+    expect(appState.display, InDisplay.explore);
+  });
+
+  test('Favorites filter is turned off on logout', () {
+    appState.login(User(1, 'Ana Costa', 'ana@scubalog.com'));
+    appState.setOnlyFavorites(true);
+    appState.logout();
+    expect(appState.onlyFavorites, isFalse);
+  });
+
   test('Authenticator accepts only the right credentials', () async {
     final user = await Authenticator.login('ana@scubalog.com', '123456');
     expect(user?.name, 'Ana Costa');
