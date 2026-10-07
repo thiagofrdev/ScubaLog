@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same blue as the app theme's primary color (used by the in-app splash) -->
+    <color name="splash_background">#31628D</color>
+</resources>
