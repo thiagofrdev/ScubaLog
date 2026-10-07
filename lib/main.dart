@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'screens/dive_details_screen.dart';
@@ -8,6 +9,7 @@ import 'screens/my_logbook_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/statistics_screen.dart';
 import 'state_manager.dart';
+import 'translations.dart';
 
 void main() {
   runApp(
@@ -23,12 +25,23 @@ class ScubaLogApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Watched here too, so Flutter's own widgets follow the chosen language
+    final language = context.watch<StateManager>().language;
+
     return MaterialApp(
       title: 'ScubaLog',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0277BD)),
       ),
+      // Our texts come from translations.dart; these delegates translate
+      // the texts that belong to Flutter itself (date picker, dialogs...).
+      // AppLanguage names are the language codes: pt, en, es.
+      locale: Locale(language.name),
+      supportedLocales: [
+        for (final appLanguage in AppLanguage.values) Locale(appLanguage.name),
+      ],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: const MainScreen(),
     );
   }
