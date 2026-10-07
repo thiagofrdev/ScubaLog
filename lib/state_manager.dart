@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart'; // ChangeNotifier and ThemeMode
 import 'package:flutter/services.dart';
 
 import 'models/dive.dart';
@@ -25,6 +25,7 @@ class StateManager extends ChangeNotifier {
   User? _user; // null = guest
   AppLanguage _language = AppLanguage.pt;
   UnitSystem _unitSystem = UnitSystem.metric;
+  ThemeMode _themeMode = ThemeMode.system; // follows the phone by default
 
   // Data loaded from the JSON files. Changes stay only in memory.
   List<Dive> _publicDives = [];
@@ -46,6 +47,7 @@ class StateManager extends ChangeNotifier {
   bool get isLoggedIn => _user != null;
   AppLanguage get language => _language;
   UnitSystem get unitSystem => _unitSystem;
+  ThemeMode get themeMode => _themeMode;
   List<Dive> get publicDives => _publicDives;
   Dive? get editingDive => _editingDive;
 
@@ -198,6 +200,11 @@ class StateManager extends ChangeNotifier {
 
   void setUnitSystem(UnitSystem unitSystem) {
     _unitSystem = unitSystem;
+    notifyListeners();
+  }
+
+  void setThemeMode(ThemeMode themeMode) {
+    _themeMode = themeMode;
     notifyListeners();
   }
 

@@ -62,7 +62,14 @@ class MainScaffold extends StatelessWidget {
     );
   }
 
-  /// Language and unit system. The items have different value types,
+  // Translation key of each theme option
+  static const _themeLabels = {
+    ThemeMode.system: 'themeSystem',
+    ThemeMode.light: 'themeLight',
+    ThemeMode.dark: 'themeDark',
+  };
+
+  /// Language, unit system and theme. The items have different value types,
   /// so onSelected checks which kind of option was chosen.
   Widget _preferencesMenu() {
     return PopupMenuButton<Object>(
@@ -71,6 +78,7 @@ class MainScaffold extends StatelessWidget {
       onSelected: (choice) {
         if (choice is AppLanguage) appState.setLanguage(choice);
         if (choice is UnitSystem) appState.setUnitSystem(choice);
+        if (choice is ThemeMode) appState.setThemeMode(choice);
       },
       itemBuilder: (context) => [
         PopupMenuItem(enabled: false, child: Text(tr('language'))),
@@ -87,6 +95,14 @@ class MainScaffold extends StatelessWidget {
             value: unitSystem,
             checked: unitSystem == appState.unitSystem,
             child: Text(tr(unitSystem.name)), // 'metric' or 'imperial'
+          ),
+        const PopupMenuDivider(),
+        PopupMenuItem(enabled: false, child: Text(tr('theme'))),
+        for (final entry in _themeLabels.entries)
+          CheckedPopupMenuItem(
+            value: entry.key,
+            checked: entry.key == appState.themeMode,
+            child: Text(tr(entry.value)),
           ),
       ],
     );

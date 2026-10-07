@@ -24,17 +24,31 @@ void main() {
 class ScubaLogApp extends StatelessWidget {
   const ScubaLogApp({super.key});
 
+  // Ocean blue: every color of the app is generated from it (light and dark)
+  static const _seedColor = Color(0xFF0277BD);
+
   @override
   Widget build(BuildContext context) {
-    // Watched here too, so Flutter's own widgets follow the chosen language
-    final language = context.watch<StateManager>().language;
+    // Watched here too, so the theme and Flutter's own widgets follow the
+    // choices made in the preferences menu
+    final state = context.watch<StateManager>();
+    final language = state.language;
 
     return MaterialApp(
       title: 'ScubaLog',
       debugShowCheckedModeBanner: false,
+      // The screens only use Theme.of(context).colorScheme, never fixed
+      // colors, so switching between these two themes is all it takes
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0277BD)),
+        colorScheme: ColorScheme.fromSeed(seedColor: _seedColor),
       ),
+      darkTheme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: _seedColor,
+          brightness: Brightness.dark,
+        ),
+      ),
+      themeMode: state.themeMode, // system (default), light or dark
       // Our texts come from translations.dart; these delegates translate
       // the texts that belong to Flutter itself (date picker, dialogs...).
       // AppLanguage names are the language codes: pt, en, es.
