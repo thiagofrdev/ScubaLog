@@ -76,16 +76,4 @@ class Dive {
     if (value == null) return null;
     return (value as num).toDouble();
   }
-
-  /// Date as "14/03/2026" (formatted by hand, without the intl package).
-  String get formattedDate {
-    final parts = date.split('-'); // [yyyy, MM, dd]
-    return '${parts[2]}/${parts[1]}/${parts[0]}';
-  }
-}
-
-/// Shows "18" instead of "18.0", and "28,5" (Brazilian decimal comma).
-String formatNumber(double value) {
-  if (value == value.roundToDouble()) return value.toInt().toString();
-  return value.toStringAsFixed(1).replaceAll('.', ',');
 }

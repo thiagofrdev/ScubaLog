@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../authenticator.dart';
 import '../state_manager.dart';
+import '../translations.dart';
 
 /// Scaffold shared by the screens: AppBar with login/account menu and,
 /// for logged users, the bottom navigation bar.
@@ -35,7 +36,7 @@ class MainScaffold extends StatelessWidget {
             ? null
             : IconButton(
                 icon: const Icon(Icons.arrow_back),
-                tooltip: 'Voltar',
+                tooltip: tr('back'),
                 onPressed: onBack,
               ),
         actions: [
@@ -56,12 +57,12 @@ class MainScaffold extends StatelessWidget {
       return TextButton.icon(
         onPressed: appState.showLogin,
         icon: const Icon(Icons.login),
-        label: const Text('Entrar'),
+        label: Text(tr('login')),
       );
     }
 
     return PopupMenuButton<String>(
-      tooltip: 'Conta',
+      tooltip: tr('account'),
       icon: const CircleAvatar(
         radius: 16,
         backgroundImage: AssetImage('assets/images/avatar.png'),
@@ -87,12 +88,12 @@ class MainScaffold extends StatelessWidget {
           ),
         ),
         const PopupMenuDivider(),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'logout',
           child: ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.logout),
-            title: Text('Sair'),
+            leading: const Icon(Icons.logout),
+            title: Text(tr('logout')),
           ),
         ),
       ],
@@ -109,11 +110,14 @@ class MainScaffold extends StatelessWidget {
           appState.showMyLogbook();
         }
       },
-      items: const [
-        BottomNavigationBarItem(icon: Icon(Icons.explore), label: 'Explorar'),
+      items: [
         BottomNavigationBarItem(
-          icon: Icon(Icons.menu_book),
-          label: 'Meu Logbook',
+          icon: const Icon(Icons.explore),
+          label: tr('exploreTitle'),
+        ),
+        BottomNavigationBarItem(
+          icon: const Icon(Icons.menu_book),
+          label: tr('myLogbookTitle'),
         ),
       ],
     );

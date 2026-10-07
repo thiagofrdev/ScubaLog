@@ -5,6 +5,7 @@ import '../components/loading_indicator.dart';
 import '../components/main_scaffold.dart';
 import '../models/dive.dart';
 import '../state_manager.dart';
+import '../translations.dart';
 
 /// All the information of the selected dive.
 class DiveDetailsScreen extends StatefulWidget {
@@ -16,14 +17,6 @@ class DiveDetailsScreen extends StatefulWidget {
 
 class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
   bool _loading = true;
-
-  // The JSON stores these values in English; here we show them in Portuguese
-  static const _gasLabels = {'Air': 'Ar'};
-  static const _seaLabels = {
-    'Calm': 'Calmo',
-    'Moderate': 'Moderado',
-    'Rough': 'Agitado',
-  };
 
   @override
   void initState() {
@@ -47,13 +40,13 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
     if (_loading) {
       body = const LoadingIndicator();
     } else if (dive == null) {
-      body = const Center(child: Text('Mergulho não encontrado.'));
+      body = Center(child: Text(tr('diveNotFound')));
     } else {
       body = _details(context, dive);
     }
 
     return MainScaffold(
-      title: 'Detalhes do mergulho',
+      title: tr('detailsTitle'),
       onBack: appState.closeDetails,
       actions: [if (dive != null) _favoriteButton(context, dive)],
       body: body,
@@ -64,7 +57,7 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
     final isFavorite = appState.isFavorite(dive.id);
 
     return IconButton(
-      tooltip: isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
+      tooltip: tr(isFavorite ? 'removeFavorite' : 'addFavorite'),
       icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
       onPressed: () {
         if (appState.isLoggedIn) {
@@ -85,37 +78,36 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
 
     // Only the optional fields that were filled are shown
     final rows = <Widget>[
-      _infoRow(Icons.arrow_downward, 'Profundidade máxima',
+      _infoRow(Icons.arrow_downward, tr('maxDepth'),
           '${formatNumber(dive.maxDepthMeters)} m'),
-      _infoRow(Icons.timer_outlined, 'Tempo de fundo',
+      _infoRow(Icons.timer_outlined, tr('bottomTime'),
           '${dive.bottomTimeMinutes} min'),
       if (dive.waterTempCelsius != null)
-        _infoRow(Icons.thermostat, 'Temperatura da água',
+        _infoRow(Icons.thermostat, tr('waterTemp'),
             '${formatNumber(dive.waterTempCelsius!)} °C'),
       if (dive.visibilityMeters != null)
-        _infoRow(Icons.visibility_outlined, 'Visibilidade',
+        _infoRow(Icons.visibility_outlined, tr('visibility'),
             '${formatNumber(dive.visibilityMeters!)} m'),
       if (dive.gasType != null)
-        _infoRow(Icons.air, 'Gás',
-            _gasLabels[dive.gasType] ?? dive.gasType!),
+        _infoRow(Icons.air, tr('gas'), trValue('gas', dive.gasType!)),
       if (dive.tankSizeLiters != null)
-        _infoRow(Icons.propane_tank_outlined, 'Cilindro',
+        _infoRow(Icons.propane_tank_outlined, tr('tankSize'),
             '${formatNumber(dive.tankSizeLiters!)} L'),
       if (dive.startPressureBar != null)
-        _infoRow(Icons.speed, 'Pressão inicial',
+        _infoRow(Icons.speed, tr('startPressure'),
             '${dive.startPressureBar} bar'),
       if (dive.endPressureBar != null)
-        _infoRow(Icons.speed, 'Pressão final', '${dive.endPressureBar} bar'),
+        _infoRow(Icons.speed, tr('endPressure'), '${dive.endPressureBar} bar'),
       if (dive.weightKg != null)
-        _infoRow(Icons.fitness_center, 'Lastro',
+        _infoRow(Icons.fitness_center, tr('weight'),
             '${formatNumber(dive.weightKg!)} kg'),
       if (dive.seaConditions != null)
-        _infoRow(Icons.waves, 'Condições do mar',
-            _seaLabels[dive.seaConditions] ?? dive.seaConditions!),
+        _infoRow(Icons.waves, tr('seaConditions'),
+            trValue('sea', dive.seaConditions!)),
       if (dive.buddy != null)
-        _infoRow(Icons.people_outline, 'Dupla', dive.buddy!),
+        _infoRow(Icons.people_outline, tr('buddy'), dive.buddy!),
       if (dive.equipment != null)
-        _infoRow(Icons.backpack_outlined, 'Equipamento', dive.equipment!),
+        _infoRow(Icons.backpack_outlined, tr('equipment'), dive.equipment!),
     ];
 
     return ListView(
@@ -130,8 +122,8 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
               const SizedBox(height: 4),
               Text(
                 diver == null
-                    ? dive.formattedDate
-                    : '${dive.formattedDate}  •  $diver',
+                    ? formatDate(dive.date)
+                    : '${formatDate(dive.date)}  •  $diver',
                 style: textTheme.bodyMedium?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -140,7 +132,7 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
               Card(child: Column(children: rows)),
               if (dive.notes != null) ...[
                 const SizedBox(height: 16),
-                Text('Observações', style: textTheme.titleMedium),
+                Text(tr('notes'), style: textTheme.titleMedium),
                 const SizedBox(height: 8),
                 Text(dive.notes!, style: textTheme.bodyLarge),
               ],

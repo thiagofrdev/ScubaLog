@@ -2,8 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:scubalog/authenticator.dart';
 import 'package:scubalog/models/dive.dart';
+import 'package:scubalog/state_manager.dart';
+import 'package:scubalog/translations.dart';
 
 void main() {
+  // tr() and the formatters read the language from the global appState
+  setUp(() => appState = StateManager());
+
   test('Dive.fromJson reads required and optional fields', () {
     final dive = Dive.fromJson({
       'id': 1,
@@ -19,12 +24,33 @@ void main() {
     expect(dive.buddy, isNull);
     expect(dive.image, 'default_dive.jpg');
     expect(dive.ownerId, 7);
-    expect(dive.formattedDate, '04/03/2026');
   });
 
-  test('formatNumber hides ".0" and uses a decimal comma', () {
+  test('Dates and numbers follow the language', () {
+    expect(formatDate('2026-03-04'), '04/03/2026');
     expect(formatNumber(18.0), '18');
     expect(formatNumber(28.5), '28,5');
+
+    appState.setLanguage(AppLanguage.en);
+    expect(formatDate('2026-03-04'), '03/04/2026');
+    expect(formatNumber(28.5), '28.5');
+  });
+
+  test('tr() translates, fills values and translates JSON codes', () {
+    expect(tr('logout'), 'Sair');
+    expect(tr('byDiver', {'name': 'Ana'}), 'por Ana');
+    expect(trValue('sea', 'Calm'), 'Calmo');
+    expect(trValue('gas', 'Nitrox 32'), 'Nitrox 32');
+
+    appState.setLanguage(AppLanguage.es);
+    expect(tr('logout'), 'Salir');
+  });
+
+  test('Every language has the same keys', () {
+    final portugueseKeys = translationKeys(AppLanguage.pt);
+    for (final language in AppLanguage.values) {
+      expect(translationKeys(language), portugueseKeys, reason: '$language');
+    }
   });
 
   test('Authenticator accepts only the right credentials', () async {

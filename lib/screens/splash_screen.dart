@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../state_manager.dart';
+import '../translations.dart';
 
 /// Welcome screen shown while the JSON files are loaded.
 class SplashScreen extends StatefulWidget {
@@ -48,9 +49,13 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
-              'Seu diário de mergulho, sempre com você',
-              style: textTheme.bodyLarge?.copyWith(color: colors.onPrimary),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Text(
+                tr('splashTagline'),
+                textAlign: TextAlign.center,
+                style: textTheme.bodyLarge?.copyWith(color: colors.onPrimary),
+              ),
             ),
             const SizedBox(height: 40),
             CircularProgressIndicator(color: colors.onPrimary),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/dive.dart';
 import '../state_manager.dart';
+import '../translations.dart';
 import 'dive_image.dart';
 
 /// Card used in the dive lists (Explore and My Logbook).
@@ -42,7 +43,7 @@ class DiveCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${dive.formattedDate}  •  '
+                          '${formatDate(dive.date)}  •  '
                           '${formatNumber(dive.maxDepthMeters)} m  •  '
                           '${dive.bottomTimeMinutes} min',
                           style: textTheme.bodyMedium?.copyWith(
@@ -52,7 +53,9 @@ class DiveCard extends StatelessWidget {
                         if (dive.diverName != null) ...[
                           const SizedBox(height: 2),
                           Text(
-                            'por ${dive.diverName}',
+                            tr('byDiver', {'name': dive.diverName!}),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: textTheme.bodySmall?.copyWith(
                               color: colors.onSurfaceVariant,
                             ),
@@ -62,9 +65,7 @@ class DiveCard extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: isFavorite
-                        ? 'Remover dos favoritos'
-                        : 'Adicionar aos favoritos',
+                    tooltip: tr(isFavorite ? 'removeFavorite' : 'addFavorite'),
                     icon: Icon(
                       isFavorite ? Icons.favorite : Icons.favorite_border,
                       color: colors.primary,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../authenticator.dart';
 import '../components/main_scaffold.dart';
 import '../state_manager.dart';
+import '../translations.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -15,7 +16,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _loading = false;
-  String? _errorMessage;
+  bool _invalidCredentials = false;
 
   @override
   void dispose() {
@@ -27,7 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _login() async {
     setState(() {
       _loading = true;
-      _errorMessage = null;
+      _invalidCredentials = false;
     });
 
     final user = await Authenticator.login(
@@ -39,7 +40,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (user == null) {
       setState(() {
         _loading = false;
-        _errorMessage = 'E-mail ou senha inválidos.';
+        _invalidCredentials = true;
       });
     } else {
       appState.login(user);
@@ -51,7 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _emailController.text = email;
       _passwordController.text = '123456';
-      _errorMessage = null;
+      _invalidCredentials = false;
     });
   }
 
@@ -61,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return MainScaffold(
-      title: 'Entrar',
+      title: tr('login'),
       onBack: appState.showExplore,
       body: ListView(
         padding: const EdgeInsets.all(24),
@@ -69,13 +70,13 @@ class _LoginScreenState extends State<LoginScreen> {
           Icon(Icons.scuba_diving, size: 72, color: colors.primary),
           const SizedBox(height: 16),
           Text(
-            'Bem-vindo de volta!',
+            tr('loginWelcome'),
             textAlign: TextAlign.center,
             style: textTheme.headlineSmall,
           ),
           const SizedBox(height: 8),
           Text(
-            'Entre para ter seu próprio logbook e favoritar mergulhos.',
+            tr('loginSubtitle'),
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
@@ -85,10 +86,10 @@ class _LoginScreenState extends State<LoginScreen> {
           TextField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: 'E-mail',
-              prefixIcon: Icon(Icons.email_outlined),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: tr('email'),
+              prefixIcon: const Icon(Icons.email_outlined),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 16),
@@ -96,15 +97,18 @@ class _LoginScreenState extends State<LoginScreen> {
             controller: _passwordController,
             obscureText: true,
             onSubmitted: (_) => _login(),
-            decoration: const InputDecoration(
-              labelText: 'Senha',
-              prefixIcon: Icon(Icons.lock_outline),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: tr('password'),
+              prefixIcon: const Icon(Icons.lock_outline),
+              border: const OutlineInputBorder(),
             ),
           ),
-          if (_errorMessage != null) ...[
+          if (_invalidCredentials) ...[
             const SizedBox(height: 12),
-            Text(_errorMessage!, style: TextStyle(color: colors.error)),
+            Text(
+              tr('invalidCredentials'),
+              style: TextStyle(color: colors.error),
+            ),
           ],
           const SizedBox(height: 24),
           FilledButton(
@@ -115,12 +119,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     width: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Entrar'),
+                : Text(tr('login')),
           ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: _loading ? null : appState.showExplore,
-            child: const Text('Continuar como visitante'),
+            child: Text(tr('continueAsGuest')),
           ),
           const SizedBox(height: 24),
           Card(
@@ -131,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                   child: Text(
-                    'Contas de teste (senha 123456) — toque para preencher',
+                    tr('testAccounts'),
                     style: textTheme.labelLarge?.copyWith(
                       color: colors.onSecondaryContainer,
                     ),

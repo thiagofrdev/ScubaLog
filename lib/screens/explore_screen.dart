@@ -4,6 +4,7 @@ import '../components/dive_card.dart';
 import '../components/loading_indicator.dart';
 import '../components/main_scaffold.dart';
 import '../state_manager.dart';
+import '../translations.dart';
 
 /// Public dives shared by other divers. Available to guests and logged users.
 class ExploreScreen extends StatefulWidget {
@@ -36,9 +37,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final dives = appState.publicDives;
 
     return MainScaffold(
-      title: 'Explorar mergulhos',
+      title: tr('exploreTitle'),
       body: _loading
-          ? const LoadingIndicator(message: 'Carregando mergulhos...')
+          ? LoadingIndicator(message: tr('loadingDives'))
           : ListView.builder(
               padding: const EdgeInsets.symmetric(vertical: 8),
               itemCount: dives.length,

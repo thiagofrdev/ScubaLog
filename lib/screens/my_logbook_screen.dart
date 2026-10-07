@@ -4,6 +4,7 @@ import '../components/dive_card.dart';
 import '../components/loading_indicator.dart';
 import '../components/main_scaffold.dart';
 import '../state_manager.dart';
+import '../translations.dart';
 
 /// Dives of the logged user, most recent first.
 class MyLogbookScreen extends StatefulWidget {
@@ -36,7 +37,7 @@ class _MyLogbookScreenState extends State<MyLogbookScreen> {
 
     Widget body;
     if (_loading) {
-      body = const LoadingIndicator(message: 'Carregando seu logbook...');
+      body = LoadingIndicator(message: tr('loadingLogbook'));
     } else if (dives.isEmpty) {
       body = _emptyState(context);
     } else {
@@ -48,7 +49,7 @@ class _MyLogbookScreenState extends State<MyLogbookScreen> {
       );
     }
 
-    return MainScaffold(title: 'Meu Logbook', body: body);
+    return MainScaffold(title: tr('myLogbookTitle'), body: body);
   }
 
   Widget _emptyState(BuildContext context) {
@@ -63,10 +64,14 @@ class _MyLogbookScreenState extends State<MyLogbookScreen> {
           children: [
             Icon(Icons.menu_book, size: 72, color: colors.primary),
             const SizedBox(height: 16),
-            Text('Nenhum mergulho registrado', style: textTheme.titleLarge),
+            Text(
+              tr('emptyLogbookTitle'),
+              textAlign: TextAlign.center,
+              style: textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             Text(
-              'Seus mergulhos vão aparecer aqui.',
+              tr('emptyLogbookText'),
               textAlign: TextAlign.center,
               style: textTheme.bodyMedium?.copyWith(
                 color: colors.onSurfaceVariant,

@@ -1,0 +1,231 @@
+import 'state_manager.dart';
+
+/// Languages the user can choose. Portuguese is the default.
+enum AppLanguage { pt, en, es }
+
+/// Name of each language, always written in the language itself.
+const languageNames = {
+  AppLanguage.pt: 'Português',
+  AppLanguage.en: 'English',
+  AppLanguage.es: 'Español',
+};
+
+/// All the texts shown on screen, one map per language.
+/// Every map must have the same keys (a unit test checks it).
+const Map<AppLanguage, Map<String, String>> _texts = {
+  AppLanguage.pt: {
+    // General
+    'splashTagline': 'Seu diário de mergulho, sempre com você',
+    'back': 'Voltar',
+    'language': 'Idioma',
+    'account': 'Conta',
+    'login': 'Entrar',
+    'logout': 'Sair',
+    'addFavorite': 'Adicionar aos favoritos',
+    'removeFavorite': 'Remover dos favoritos',
+    'byDiver': 'por {name}',
+    // Explore
+    'exploreTitle': 'Explorar',
+    'loadingDives': 'Carregando mergulhos...',
+    'guestBanner': 'Entre para favoritar mergulhos e ter seu próprio logbook.',
+    // My Logbook
+    'myLogbookTitle': 'Meu Logbook',
+    'loadingLogbook': 'Carregando seu logbook...',
+    'emptyLogbookTitle': 'Nenhum mergulho registrado',
+    'emptyLogbookText': 'Seus mergulhos vão aparecer aqui.',
+    // Details
+    'detailsTitle': 'Detalhes',
+    'diveNotFound': 'Mergulho não encontrado.',
+    'maxDepth': 'Profundidade máxima',
+    'bottomTime': 'Tempo de fundo',
+    'waterTemp': 'Temperatura da água',
+    'visibility': 'Visibilidade',
+    'gas': 'Gás',
+    'tankSize': 'Cilindro',
+    'startPressure': 'Pressão inicial',
+    'endPressure': 'Pressão final',
+    'weight': 'Lastro',
+    'seaConditions': 'Condições do mar',
+    'buddy': 'Dupla',
+    'equipment': 'Equipamento',
+    'notes': 'Observações',
+    'gasAir': 'Ar',
+    'seaCalm': 'Calmo',
+    'seaModerate': 'Moderado',
+    'seaRough': 'Agitado',
+    // Login
+    'loginWelcome': 'Bem-vindo de volta!',
+    'loginSubtitle': 'Entre para ter seu próprio logbook e favoritar mergulhos.',
+    'email': 'E-mail',
+    'password': 'Senha',
+    'invalidCredentials': 'E-mail ou senha inválidos.',
+    'continueAsGuest': 'Continuar como visitante',
+    'testAccounts': 'Contas de teste (senha 123456) — toque para preencher',
+    // Statistics
+    'statisticsTitle': 'Estatísticas',
+    'loadingStatistics': 'Calculando estatísticas...',
+    'totalDives': 'Mergulhos',
+    'totalBottomTime': 'Tempo total de fundo',
+    'averageDepth': 'Profundidade média',
+    'lastDive': 'Último mergulho',
+    'favoriteSpot': 'Local mais frequente',
+    'divesCount': '{count} mergulhos',
+    'emptyStatisticsText': 'Registre mergulhos para ver suas estatísticas.',
+  },
+  AppLanguage.en: {
+    // General
+    'splashTagline': 'Your dive log, always with you',
+    'back': 'Back',
+    'language': 'Language',
+    'account': 'Account',
+    'login': 'Log in',
+    'logout': 'Log out',
+    'addFavorite': 'Add to favorites',
+    'removeFavorite': 'Remove from favorites',
+    'byDiver': 'by {name}',
+    // Explore
+    'exploreTitle': 'Explore',
+    'loadingDives': 'Loading dives...',
+    'guestBanner': 'Log in to favorite dives and keep your own logbook.',
+    // My Logbook
+    'myLogbookTitle': 'My Logbook',
+    'loadingLogbook': 'Loading your logbook...',
+    'emptyLogbookTitle': 'No dives logged yet',
+    'emptyLogbookText': 'Your dives will show up here.',
+    // Details
+    'detailsTitle': 'Details',
+    'diveNotFound': 'Dive not found.',
+    'maxDepth': 'Max depth',
+    'bottomTime': 'Bottom time',
+    'waterTemp': 'Water temperature',
+    'visibility': 'Visibility',
+    'gas': 'Gas',
+    'tankSize': 'Tank size',
+    'startPressure': 'Start pressure',
+    'endPressure': 'End pressure',
+    'weight': 'Weight',
+    'seaConditions': 'Sea conditions',
+    'buddy': 'Buddy',
+    'equipment': 'Equipment',
+    'notes': 'Notes',
+    'gasAir': 'Air',
+    'seaCalm': 'Calm',
+    'seaModerate': 'Moderate',
+    'seaRough': 'Rough',
+    // Login
+    'loginWelcome': 'Welcome back!',
+    'loginSubtitle': 'Log in to keep your own logbook and favorite dives.',
+    'email': 'Email',
+    'password': 'Password',
+    'invalidCredentials': 'Invalid email or password.',
+    'continueAsGuest': 'Continue as guest',
+    'testAccounts': 'Test accounts (password 123456) — tap to fill in',
+    // Statistics
+    'statisticsTitle': 'Statistics',
+    'loadingStatistics': 'Calculating statistics...',
+    'totalDives': 'Dives',
+    'totalBottomTime': 'Total bottom time',
+    'averageDepth': 'Average depth',
+    'lastDive': 'Last dive',
+    'favoriteSpot': 'Most frequent spot',
+    'divesCount': '{count} dives',
+    'emptyStatisticsText': 'Log some dives to see your statistics.',
+  },
+  AppLanguage.es: {
+    // General
+    'splashTagline': 'Tu bitácora de buceo, siempre contigo',
+    'back': 'Volver',
+    'language': 'Idioma',
+    'account': 'Cuenta',
+    'login': 'Entrar',
+    'logout': 'Salir',
+    'addFavorite': 'Añadir a favoritos',
+    'removeFavorite': 'Quitar de favoritos',
+    'byDiver': 'por {name}',
+    // Explore
+    'exploreTitle': 'Explorar',
+    'loadingDives': 'Cargando inmersiones...',
+    'guestBanner': 'Inicia sesión para marcar favoritos y tener tu propio logbook.',
+    // My Logbook
+    'myLogbookTitle': 'Mi Logbook',
+    'loadingLogbook': 'Cargando tu logbook...',
+    'emptyLogbookTitle': 'Ninguna inmersión registrada',
+    'emptyLogbookText': 'Tus inmersiones aparecerán aquí.',
+    // Details
+    'detailsTitle': 'Detalles',
+    'diveNotFound': 'Inmersión no encontrada.',
+    'maxDepth': 'Profundidad máxima',
+    'bottomTime': 'Tiempo de fondo',
+    'waterTemp': 'Temperatura del agua',
+    'visibility': 'Visibilidad',
+    'gas': 'Gas',
+    'tankSize': 'Botella',
+    'startPressure': 'Presión inicial',
+    'endPressure': 'Presión final',
+    'weight': 'Lastre',
+    'seaConditions': 'Estado del mar',
+    'buddy': 'Compañero',
+    'equipment': 'Equipo',
+    'notes': 'Notas',
+    'gasAir': 'Aire',
+    'seaCalm': 'Calmo',
+    'seaModerate': 'Moderado',
+    'seaRough': 'Agitado',
+    // Login
+    'loginWelcome': '¡Bienvenido de nuevo!',
+    'loginSubtitle': 'Inicia sesión para tener tu propio logbook y marcar favoritos.',
+    'email': 'Correo electrónico',
+    'password': 'Contraseña',
+    'invalidCredentials': 'Correo o contraseña incorrectos.',
+    'continueAsGuest': 'Continuar como invitado',
+    'testAccounts': 'Cuentas de prueba (contraseña 123456) — toca para rellenar',
+    // Statistics
+    'statisticsTitle': 'Estadísticas',
+    'loadingStatistics': 'Calculando estadísticas...',
+    'totalDives': 'Inmersiones',
+    'totalBottomTime': 'Tiempo total de fondo',
+    'averageDepth': 'Profundidad media',
+    'lastDive': 'Última inmersión',
+    'favoriteSpot': 'Lugar más frecuente',
+    'divesCount': '{count} inmersiones',
+    'emptyStatisticsText': 'Registra inmersiones para ver tus estadísticas.',
+  },
+};
+
+/// Keys used by each language (used by the unit test).
+Set<String> translationKeys(AppLanguage language) =>
+    _texts[language]!.keys.toSet();
+
+/// Returns the text of [key] in the current language.
+/// Values between braces are replaced: tr('byDiver', {'name': 'Ana'}).
+String tr(String key, [Map<String, String> values = const {}]) {
+  var text = _texts[appState.language]![key] ?? key;
+  values.forEach((name, value) {
+    text = text.replaceAll('{$name}', value);
+  });
+  return text;
+}
+
+/// Translates a value saved in English in the JSON, like "Calm" or "Air".
+/// [prefix] + value forms the key (e.g. "sea" + "Calm" = "seaCalm").
+/// Values without a translation (e.g. "Nitrox 32") are shown as they are.
+String trValue(String prefix, String value) {
+  return _texts[appState.language]!['$prefix$value'] ?? value;
+}
+
+/// Date from "yyyy-MM-dd" to "14/03/2026" (or "03/14/2026" in English),
+/// formatted by hand, without the intl package.
+String formatDate(String isoDate) {
+  final parts = isoDate.split('-'); // [yyyy, MM, dd]
+  if (appState.language == AppLanguage.en) {
+    return '${parts[1]}/${parts[2]}/${parts[0]}';
+  }
+  return '${parts[2]}/${parts[1]}/${parts[0]}';
+}
+
+/// Shows "18" instead of "18.0". Portuguese and Spanish use a decimal comma.
+String formatNumber(double value) {
+  if (value == value.roundToDouble()) return value.toInt().toString();
+  final text = value.toStringAsFixed(1);
+  return appState.language == AppLanguage.en ? text : text.replaceAll('.', ',');
+}
