@@ -1,0 +1,135 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+import 'models/dive.dart';
+import 'models/user.dart';
+
+/// Which screen is being shown. There is no Navigator: changing this value
+/// and calling notifyListeners() is what switches screens.
+enum InDisplay { splash, explore, diveDetails, login, myLogbook }
+
+class StateManager extends ChangeNotifier {
+  InDisplay _display = InDisplay.splash;
+  User? _user; // null = guest
+
+  // Data loaded from the JSON files. Changes stay only in memory.
+  List<Dive> _publicDives = [];
+  final Map<int, List<Dive>> _userDives = {}; // userId -> dives
+
+  int _selectedDiveId = 0;
+  // Screen that opened the details, so "back" returns to it
+  InDisplay _detailsOrigin = InDisplay.explore;
+
+  // userId -> ids of the favorite dives. Kept during the whole session,
+  // so the favorites are still there after a logout and a new login.
+  final Map<int, Set<int>> _favorites = {};
+
+  InDisplay get display => _display;
+  User? get user => _user;
+  bool get isLoggedIn => _user != null;
+  List<Dive> get publicDives => _publicDives;
+
+  /// Dives of the logged user, most recent first.
+  List<Dive> get myDives {
+    if (_user == null) return [];
+    final dives = List<Dive>.from(_userDives[_user!.id] ?? []);
+    // ISO dates (yyyy-MM-dd) can be compared as plain strings
+    dives.sort((a, b) => b.date.compareTo(a.date));
+    return dives;
+  }
+
+  Dive? get selectedDive {
+    final allDives = [
+      ..._publicDives,
+      for (final dives in _userDives.values) ...dives,
+    ];
+    for (final dive in allDives) {
+      if (dive.id == _selectedDiveId) return dive;
+    }
+    return null;
+  }
+
+  /// Reads the JSON files into memory. Called once by the splash screen.
+  Future<void> initialize() async {
+    final publicData = json.decode(
+      await rootBundle.loadString('assets/json/public_dives.json'),
+    );
+    final List<dynamic> publicItems = publicData['dives'];
+    _publicDives = publicItems.map((item) => Dive.fromJson(item)).toList();
+
+    final userData = json.decode(
+      await rootBundle.loadString('assets/json/user_dives.json'),
+    );
+    final List<dynamic> users = userData['users'];
+    for (final userEntry in users) {
+      final int userId = userEntry['userId'];
+      final List<dynamic> diveItems = userEntry['dives'];
+      _userDives[userId] = diveItems
+          .map((item) => Dive.fromJson(item, ownerId: userId))
+          .toList();
+    }
+    notifyListeners();
+  }
+
+  void showExplore() {
+    _display = InDisplay.explore;
+    notifyListeners();
+  }
+
+  void showDetails(int diveId, InDisplay origin) {
+    _selectedDiveId = diveId;
+    _detailsOrigin = origin;
+    _display = InDisplay.diveDetails;
+    notifyListeners();
+  }
+
+  /// Back button of the details screen.
+  void closeDetails() {
+    _display = _detailsOrigin;
+    notifyListeners();
+  }
+
+  void showLogin() {
+    _display = InDisplay.login;
+    notifyListeners();
+  }
+
+  void showMyLogbook() {
+    _display = InDisplay.myLogbook;
+    notifyListeners();
+  }
+
+  void login(User user) {
+    _user = user;
+    _display = InDisplay.myLogbook;
+    notifyListeners();
+  }
+
+  void logout() {
+    _user = null;
+    _display = InDisplay.explore;
+    notifyListeners();
+  }
+
+  bool isFavorite(int diveId) {
+    if (_user == null) return false;
+    return _favorites[_user!.id]?.contains(diveId) ?? false;
+  }
+
+  void toggleFavorite(int diveId) {
+    if (_user == null) return;
+    final favorites = _favorites.putIfAbsent(_user!.id, () => <int>{});
+    if (favorites.contains(diveId)) {
+      favorites.remove(diveId);
+    } else {
+      favorites.add(diveId);
+    }
+    notifyListeners();
+  }
+}
+
+/// Global access to the state manager (same pattern used in class).
+/// It is assigned in MainScreen.build.
+late StateManager appState;
