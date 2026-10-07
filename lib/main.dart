@@ -42,17 +42,20 @@ class MainScreen extends StatelessWidget {
     // watch() rebuilds this widget every time notifyListeners() is called
     appState = context.watch<StateManager>();
 
+    // The screens are NOT const on purpose: Flutter skips rebuilding a const
+    // widget, and the screens must rebuild when the state changes
+    // (favorites, language...). Their State (and _loading) is kept.
     switch (appState.display) {
       case InDisplay.splash:
-        return const SplashScreen();
+        return SplashScreen();
       case InDisplay.explore:
-        return const ExploreScreen();
+        return ExploreScreen();
       case InDisplay.diveDetails:
-        return const DiveDetailsScreen();
+        return DiveDetailsScreen();
       case InDisplay.login:
-        return const LoginScreen();
+        return LoginScreen();
       case InDisplay.myLogbook:
-        return const MyLogbookScreen();
+        return MyLogbookScreen();
     }
   }
 }
