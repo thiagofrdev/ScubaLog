@@ -36,6 +36,8 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'exploreTitle': 'Explorar',
     'loadingDives': 'Carregando mergulhos...',
     'guestBanner': 'Entre para favoritar mergulhos e ter seu próprio logbook.',
+    'onlyFavorites': 'Só favoritos',
+    'noFavorites': 'Nenhum favorito ainda. Toque no coração de um mergulho para guardá-lo aqui.',
     // My Logbook
     'myLogbookTitle': 'Meu Logbook',
     'loadingLogbook': 'Carregando seu logbook...',
@@ -126,6 +128,8 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'exploreTitle': 'Explore',
     'loadingDives': 'Loading dives...',
     'guestBanner': 'Log in to favorite dives and keep your own logbook.',
+    'onlyFavorites': 'Favorites only',
+    'noFavorites': 'No favorites yet. Tap the heart on a dive to keep it here.',
     // My Logbook
     'myLogbookTitle': 'My Logbook',
     'loadingLogbook': 'Loading your logbook...',
@@ -216,6 +220,8 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'exploreTitle': 'Explorar',
     'loadingDives': 'Cargando inmersiones...',
     'guestBanner': 'Inicia sesión para marcar favoritos y tener tu propio logbook.',
+    'onlyFavorites': 'Solo favoritos',
+    'noFavorites': 'Aún no hay favoritos. Toca el corazón de una inmersión para guardarla aquí.',
     // My Logbook
     'myLogbookTitle': 'Mi Logbook',
     'loadingLogbook': 'Cargando tu logbook...',

@@ -34,9 +34,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final dives = appState.publicDives;
-    // Guests see an extra first item inviting them to log in
-    final showBanner = !appState.isLoggedIn;
+    final dives = appState.onlyFavorites
+        ? appState.publicDives
+            .where((dive) => appState.isFavorite(dive.id))
+            .toList()
+        : appState.publicDives;
+
+    // The first item of the list is a header: an invitation to log in for
+    // guests, or the "favorites only" filter for logged users
+    final header = appState.isLoggedIn
+        ? _favoritesFilter()
+        : _guestBanner(context);
 
     return MainScaffold(
       title: tr('exploreTitle'),
@@ -44,15 +52,53 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ? LoadingIndicator(message: tr('loadingDives'))
           : ListView.builder(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: showBanner ? dives.length + 1 : dives.length,
+              // header + dives (or header + "no favorites" message)
+              itemCount: 1 + (dives.isEmpty ? 1 : dives.length),
               itemBuilder: (context, index) {
-                if (showBanner) {
-                  if (index == 0) return _guestBanner(context);
-                  index--; // the banner took the first position
-                }
-                return DiveCard(dive: dives[index], origin: InDisplay.explore);
+                if (index == 0) return header;
+                if (dives.isEmpty) return _noFavorites(context);
+                // index - 1 because the header took the first position
+                return DiveCard(
+                  dive: dives[index - 1],
+                  origin: InDisplay.explore,
+                );
               },
             ),
+    );
+  }
+
+  Widget _favoritesFilter() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: FilterChip(
+          avatar: const Icon(Icons.favorite),
+          label: Text(tr('onlyFavorites')),
+          selected: appState.onlyFavorites,
+          showCheckmark: false,
+          onSelected: appState.setOnlyFavorites,
+        ),
+      ),
+    );
+  }
+
+  Widget _noFavorites(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        children: [
+          Icon(Icons.favorite_border, size: 56, color: colors.primary),
+          const SizedBox(height: 16),
+          Text(
+            tr('noFavorites'),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: colors.onSurfaceVariant),
+          ),
+        ],
+      ),
     );
   }
 

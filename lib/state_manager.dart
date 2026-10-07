@@ -41,6 +41,9 @@ class StateManager extends ChangeNotifier {
   // userId -> ids of the favorite dives. Kept during the whole session,
   // so the favorites are still there after a logout and a new login.
   final Map<int, Set<int>> _favorites = {};
+  // "Favorites only" filter of the Explore screen (kept here, so it is not
+  // lost when the user opens a dive and comes back)
+  bool _onlyFavorites = false;
 
   InDisplay get display => _display;
   User? get user => _user;
@@ -50,6 +53,7 @@ class StateManager extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   List<Dive> get publicDives => _publicDives;
   Dive? get editingDive => _editingDive;
+  bool get onlyFavorites => _onlyFavorites;
 
   /// Dives of the logged user, most recent first.
   List<Dive> get myDives {
@@ -205,6 +209,7 @@ class StateManager extends ChangeNotifier {
 
   void logout() {
     _user = null;
+    _onlyFavorites = false; // guests have no favorites
     _display = InDisplay.explore;
     notifyListeners();
   }
@@ -223,6 +228,11 @@ class StateManager extends ChangeNotifier {
 
   void setThemeMode(ThemeMode themeMode) {
     _themeMode = themeMode;
+    notifyListeners();
+  }
+
+  void setOnlyFavorites(bool value) {
+    _onlyFavorites = value;
     notifyListeners();
   }
 
