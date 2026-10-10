@@ -1,30 +1,28 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:scubalog/main.dart';
+import 'package:scubalog/models/dive.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('Dive.fromJson reads required and optional fields', () {
+    final dive = Dive.fromJson({
+      'id': 1,
+      'location': 'Abrolhos, BA',
+      'date': '2026-03-04',
+      'maxDepthMeters': 18,
+      'bottomTimeMinutes': 42,
+      'waterTempCelsius': 25.5,
+    }, ownerId: 7);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(dive.maxDepthMeters, 18.0);
+    expect(dive.waterTempCelsius, 25.5);
+    expect(dive.buddy, isNull);
+    expect(dive.image, 'default_dive.jpg');
+    expect(dive.ownerId, 7);
+    expect(dive.formattedDate, '04/03/2026');
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('formatNumber hides ".0" and keeps one decimal', () {
+    expect(formatNumber(18.0), '18');
+    expect(formatNumber(28.5), '28.5');
   });
 }
