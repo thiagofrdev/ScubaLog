@@ -1,0 +1,91 @@
+import 'package:flutter/material.dart';
+
+import '../models/dive.dart';
+import '../state_manager.dart';
+import 'dive_image.dart';
+
+/// Card used in the dive lists (Explore and My Logbook).
+class DiveCard extends StatelessWidget {
+  final Dive dive;
+  final InDisplay origin; // screen to return to when leaving the details
+
+  const DiveCard({super.key, required this.dive, required this.origin});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final isFavorite = appState.isFavorite(dive.id);
+
+    return GestureDetector(
+      onTap: () => appState.showDetails(dive.id, origin),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DiveImage(image: dive.image, height: 150),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          dive.location,
+                          style: textTheme.titleMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${dive.formattedDate}  •  '
+                          '${formatNumber(dive.maxDepthMeters)} m  •  '
+                          '${dive.bottomTimeMinutes} min',
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                        if (dive.diverName != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            'por ${dive.diverName}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: isFavorite
+                        ? 'Remover dos favoritos'
+                        : 'Adicionar aos favoritos',
+                    icon: Icon(
+                      isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: colors.primary,
+                    ),
+                    onPressed: () {
+                      // Favoriting needs to know who the user is
+                      if (appState.isLoggedIn) {
+                        appState.toggleFavorite(dive.id);
+                      } else {
+                        appState.showLogin();
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
