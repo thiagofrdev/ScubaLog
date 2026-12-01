@@ -1,6 +1,9 @@
 # Pessoal
 pessoal/*
 
+# Python (serviços do back-end)
+__pycache__/
+
 
 # Created by https://www.toptal.com/developers/gitignore/api/flutter,dart,visualstudiocode,androidstudio,android,windows
 # Edit at https://www.toptal.com/developers/gitignore?templates=flutter,dart,visualstudiocode,androidstudio,android,windows
