@@ -1,0 +1,108 @@
+# ScubaLog back-end: one container per web service, plus the database and
+# the file server.
+#   database   -> MySQL, created from database/scubalog.sql
+#   files      -> nginx serving the dive photos (files/)
+#   dives      -> public feed, logbook and create/edit/delete of dives
+#   favorites  -> favorite dives of each user
+#   users      -> login
+#   statistics -> numbers about a user's logbook
+#
+# Run from this folder:  docker compose up -d --build
+name: scubalog
+
+services:
+  database:
+    image: mysql:8.0
+    container_name: scubalog-database
+    hostname: database
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+      MYSQL_DATABASE: scubalog
+    volumes:
+      - database-data:/var/lib/mysql
+      # Scripts in this folder run the first time the database starts
+      - ./database:/docker-entrypoint-initdb.d
+    ports:
+      - 5106:3306
+    healthcheck: # the services only start when MySQL accepts connections
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-padmin"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  files:
+    build: ./dockerfiles/nginx
+    image: scubalog-files
+    container_name: scubalog-files
+    hostname: files
+    restart: always
+    volumes:
+      - ./files:/usr/share/nginx/html:ro
+    ports:
+      - 5105:80
+
+  # The four services below use the same image ("scubalog-service") and the
+  # same code folder; only the file each container runs changes.
+  dives:
+    build: ./dockerfiles/python
+    image: scubalog-service
+    container_name: scubalog-dives
+    hostname: dives
+    restart: always
+    volumes:
+      - ./services:/services
+    command: python3 /services/dives/dives.py
+    ports:
+      - 5101:5000
+    depends_on:
+      database:
+        condition: service_healthy
+
+  favorites:
+    build: ./dockerfiles/python
+    image: scubalog-service
+    container_name: scubalog-favorites
+    hostname: favorites
+    restart: always
+    volumes:
+      - ./services:/services
+    command: python3 /services/favorites/favorites.py
+    ports:
+      - 5102:5000
+    depends_on:
+      database:
+        condition: service_healthy
+
+  users:
+    build: ./dockerfiles/python
+    image: scubalog-service
+    container_name: scubalog-users
+    hostname: users
+    restart: always
+    volumes:
+      - ./services:/services
+    command: python3 /services/users/users.py
+    ports:
+      - 5103:5000
+    depends_on:
+      database:
+        condition: service_healthy
+
+  statistics:
+    build: ./dockerfiles/python
+    image: scubalog-service
+    container_name: scubalog-statistics
+    hostname: statistics
+    restart: always
+    volumes:
+      - ./services:/services
+    command: python3 /services/statistics/statistics.py
+    ports:
+      - 5104:5000
+    depends_on:
+      database:
+        condition: service_healthy
+
+volumes:
+  database-data:
