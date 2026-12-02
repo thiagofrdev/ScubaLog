@@ -32,6 +32,14 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'addFavorite': 'Adicionar aos favoritos',
     'removeFavorite': 'Remover dos favoritos',
     'byDiver': 'por {name}',
+    // Back-end
+    'connecting': 'Conectando ao servidor...',
+    'serverError': 'Não foi possível conectar ao servidor.',
+    'serverErrorHint': 'Verifique se os containers do back-end estão rodando.',
+    'tryAgain': 'Tentar novamente',
+    'saveError': 'Não foi possível salvar o mergulho. Tente de novo.',
+    'deleteError': 'Não foi possível excluir o mergulho. Tente de novo.',
+    'favoriteError': 'Não foi possível atualizar o favorito.',
     // Explore
     'exploreTitle': 'Explorar',
     'loadingDives': 'Carregando mergulhos...',
@@ -124,6 +132,14 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'addFavorite': 'Add to favorites',
     'removeFavorite': 'Remove from favorites',
     'byDiver': 'by {name}',
+    // Back-end
+    'connecting': 'Connecting to the server...',
+    'serverError': 'Could not connect to the server.',
+    'serverErrorHint': 'Check that the back-end containers are running.',
+    'tryAgain': 'Try again',
+    'saveError': 'Could not save the dive. Please try again.',
+    'deleteError': 'Could not delete the dive. Please try again.',
+    'favoriteError': 'Could not update the favorite.',
     // Explore
     'exploreTitle': 'Explore',
     'loadingDives': 'Loading dives...',
@@ -216,6 +232,14 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'addFavorite': 'Añadir a favoritos',
     'removeFavorite': 'Quitar de favoritos',
     'byDiver': 'por {name}',
+    // Back-end
+    'connecting': 'Conectando con el servidor...',
+    'serverError': 'No se pudo conectar con el servidor.',
+    'serverErrorHint': 'Verifica que los contenedores del back-end estén en ejecución.',
+    'tryAgain': 'Intentar de nuevo',
+    'saveError': 'No se pudo guardar la inmersión. Inténtalo de nuevo.',
+    'deleteError': 'No se pudo eliminar la inmersión. Inténtalo de nuevo.',
+    'favoriteError': 'No se pudo actualizar el favorito.',
     // Explore
     'exploreTitle': 'Explorar',
     'loadingDives': 'Cargando inmersiones...',
