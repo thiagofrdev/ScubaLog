@@ -19,10 +19,10 @@ class Dive {
   final String? equipment;
   final double? weightKg;
   final String? seaConditions;
-  final String image; // file name inside assets/images/
+  final String image; // file name of the photo, served by the back-end
 
   // Metadata
-  final int? ownerId; // null for public dives
+  final int? ownerId; // id of the user who owns it; null for public dives
   final String? diverName; // only for public dives
 
   Dive({
@@ -47,7 +47,8 @@ class Dive {
     this.diverName,
   });
 
-  factory Dive.fromJson(Map<String, dynamic> json, {int? ownerId}) {
+  /// Reads a dive sent by the dives service.
+  factory Dive.fromJson(Map<String, dynamic> json) {
     return Dive(
       id: json['id'],
       location: json['location'],
@@ -66,9 +67,32 @@ class Dive {
       weightKg: _toDouble(json['weightKg']),
       seaConditions: json['seaConditions'],
       image: json['image'] ?? 'default_dive.jpg',
-      ownerId: ownerId,
+      ownerId: json['ownerId'],
       diverName: json['diverName'],
     );
+  }
+
+  /// Fields sent to the dives service when a dive is created or edited.
+  /// The id, owner and photo are not here: the id goes in the URL and the
+  /// owner and the photo are not changed by the form.
+  Map<String, dynamic> toJson() {
+    return {
+      'location': location,
+      'date': date,
+      'maxDepthMeters': maxDepthMeters,
+      'bottomTimeMinutes': bottomTimeMinutes,
+      'notes': notes,
+      'waterTempCelsius': waterTempCelsius,
+      'visibilityMeters': visibilityMeters,
+      'gasType': gasType,
+      'tankSizeLiters': tankSizeLiters,
+      'startPressureBar': startPressureBar,
+      'endPressureBar': endPressureBar,
+      'buddy': buddy,
+      'equipment': equipment,
+      'weightKg': weightKg,
+      'seaConditions': seaConditions,
+    };
   }
 
   // In JSON, "27" is read as int and "27.5" as double, so we convert both.

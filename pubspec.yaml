@@ -17,6 +17,8 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   provider: ^6.1.5+1
+  # Calls the web services of the back-end (same package used in class)
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:
@@ -28,6 +30,7 @@ flutter:
   uses-material-design: true
 
   # Every folder listed here must exist, otherwise the build fails.
+  # Only the app's own pictures (logo and avatar) stay here: the dives and
+  # their photos come from the back-end.
   assets:
-    - assets/json/
     - assets/images/
