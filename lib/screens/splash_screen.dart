@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../services.dart';
 import '../state_manager.dart';
 import '../translations.dart';
 
-/// Welcome screen shown while the JSON files are loaded.
+/// Welcome screen shown while the app checks that the back-end is running.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -12,6 +13,8 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  bool _serverDown = false;
+
   @override
   void initState() {
     super.initState();
@@ -22,14 +25,28 @@ class _SplashScreenState extends State<SplashScreen> {
     // Android keeps its own launch screen until Flutter draws the first
     // frame, so the 2 seconds only start counting once this screen is visible
     await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+    await _connect();
+  }
 
-    // Loads the data and waits at least 2 seconds, both at the same time,
-    // so the splash does not just blink on fast devices.
-    await Future.wait([
-      appState.initialize(),
+  /// Asks the dives service if it is running and waits at least 2 seconds,
+  /// both at the same time, so the splash does not just blink.
+  Future<void> _connect() async {
+    setState(() {
+      _serverDown = false;
+    });
+    final results = await Future.wait([
+      Api.isAvailable(),
       Future.delayed(const Duration(seconds: 2)),
     ]);
-    appState.showExplore();
+    if (!mounted) return;
+
+    if (results[0] == true) {
+      appState.showExplore();
+    } else {
+      setState(() {
+        _serverDown = true;
+      });
+    }
   }
 
   @override
@@ -69,9 +86,36 @@ class _SplashScreenState extends State<SplashScreen> {
                   ),
                 ),
                 const SizedBox(height: 32),
-                const CircularProgressIndicator(),
+                if (_serverDown)
+                  _serverDownMessage(colors)
+                else ...[
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 12),
+                  Text(tr('connecting')),
+                ],
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _serverDownMessage(ColorScheme colors) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: Column(
+        children: [
+          Text(
+            '${tr('serverError')}\n${tr('serverErrorHint')}',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: colors.error),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: _connect,
+            icon: const Icon(Icons.refresh),
+            label: Text(tr('tryAgain')),
           ),
         ],
       ),

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../components/dive_card.dart';
+import '../components/error_message.dart';
 import '../components/loading_indicator.dart';
 import '../components/main_scaffold.dart';
+import '../models/dive.dart';
+import '../services.dart';
 import '../state_manager.dart';
 import '../translations.dart';
 
@@ -15,7 +18,9 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
+  List<Dive> _dives = [];
   bool _loading = true;
+  bool _error = false;
 
   @override
   void initState() {
@@ -23,22 +28,45 @@ class _ExploreScreenState extends State<ExploreScreen> {
     _loadDives();
   }
 
+  /// Asks the dives service for the public dives (only the favorites when
+  /// the filter is on).
   Future<void> _loadDives() async {
-    await Future.delayed(loadingDelay);
-    // The user may have left this screen during the delay
-    if (!mounted) return;
     setState(() {
-      _loading = false;
+      _loading = true;
+      _error = false;
     });
+    try {
+      final dives = await Api.publicDives(
+        0,
+        100,
+        favoritesOf: appState.onlyFavorites ? appState.user?.id : null,
+      );
+      // The user may have left this screen while waiting
+      if (!mounted) return;
+      setState(() {
+        _dives = dives;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = true;
+      });
+    }
+  }
+
+  void _setOnlyFavorites(bool value) {
+    appState.setOnlyFavorites(value);
+    _loadDives(); // the filter is applied by the server
   }
 
   @override
   Widget build(BuildContext context) {
+    // With the filter on, a dive unfavorited here leaves the list at once
     final dives = appState.onlyFavorites
-        ? appState.publicDives
-            .where((dive) => appState.isFavorite(dive.id))
-            .toList()
-        : appState.publicDives;
+        ? _dives.where((dive) => appState.isFavorite(dive.id)).toList()
+        : _dives;
 
     // The first item of the list is a header: an invitation to log in for
     // guests, or the "favorites only" filter for logged users
@@ -50,6 +78,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
       title: tr('exploreTitle'),
       body: _loading
           ? LoadingIndicator(message: tr('loadingDives'))
+          : _error
+          ? ErrorMessage(onRetry: _loadDives)
           : ListView.builder(
               padding: const EdgeInsets.symmetric(vertical: 8),
               // header + dives (or header + "no favorites" message)
@@ -77,7 +107,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           label: Text(tr('onlyFavorites')),
           selected: appState.onlyFavorites,
           showCheckmark: false,
-          onSelected: appState.setOnlyFavorites,
+          onSelected: _setOnlyFavorites,
         ),
       ),
     );

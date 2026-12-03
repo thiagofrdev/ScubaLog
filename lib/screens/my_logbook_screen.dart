@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../components/dive_card.dart';
+import '../components/error_message.dart';
 import '../components/loading_indicator.dart';
 import '../components/main_scaffold.dart';
+import '../models/dive.dart';
+import '../services.dart';
 import '../state_manager.dart';
 import '../translations.dart';
 
@@ -15,7 +18,9 @@ class MyLogbookScreen extends StatefulWidget {
 }
 
 class _MyLogbookScreenState extends State<MyLogbookScreen> {
+  List<Dive> _dives = [];
   bool _loading = true;
+  bool _error = false;
 
   @override
   void initState() {
@@ -23,21 +28,37 @@ class _MyLogbookScreenState extends State<MyLogbookScreen> {
     _loadDives();
   }
 
+  /// Asks the dives service for the logged user's dives (most recent first).
   Future<void> _loadDives() async {
-    await Future.delayed(loadingDelay);
-    if (!mounted) return;
     setState(() {
-      _loading = false;
+      _loading = true;
+      _error = false;
     });
+    try {
+      final dives = await Api.logbook(appState.user!.id, 0, 100);
+      if (!mounted) return;
+      setState(() {
+        _dives = dives;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = true;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final dives = appState.myDives;
+    final dives = _dives;
 
     Widget body;
     if (_loading) {
       body = LoadingIndicator(message: tr('loadingLogbook'));
+    } else if (_error) {
+      body = ErrorMessage(onRetry: _loadDives);
     } else if (dives.isEmpty) {
       body = _emptyState(context);
     } else {

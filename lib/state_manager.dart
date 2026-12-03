@@ -1,10 +1,8 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart'; // ChangeNotifier and ThemeMode
-import 'package:flutter/services.dart';
 
 import 'models/dive.dart';
 import 'models/user.dart';
+import 'services.dart';
 import 'translations.dart';
 import 'units.dart';
 
@@ -27,10 +25,8 @@ class StateManager extends ChangeNotifier {
   UnitSystem _unitSystem = UnitSystem.metric;
   ThemeMode _themeMode = ThemeMode.system; // follows the phone by default
 
-  // Data loaded from the JSON files. Changes stay only in memory.
-  List<Dive> _publicDives = [];
-  final Map<int, List<Dive>> _userDives = {}; // userId -> dives
-
+  // The dives are no longer kept here: each screen asks the back-end for the
+  // data it shows. Only what connects the screens stays in the state.
   int _selectedDiveId = 0;
   // Screen that opened the details, so "back" returns to it
   InDisplay _detailsOrigin = InDisplay.explore;
@@ -38,9 +34,9 @@ class StateManager extends ChangeNotifier {
   // Dive being edited in the form (null = the form creates a new dive)
   Dive? _editingDive;
 
-  // userId -> ids of the favorite dives. Kept during the whole session,
-  // so the favorites are still there after a logout and a new login.
-  final Map<int, Set<int>> _favorites = {};
+  // Ids of the logged user's favorite dives. They are saved by the favorites
+  // service and read again on every login; this copy paints the hearts.
+  Set<int> _favoriteIds = {};
   // "Favorites only" filter of the Explore screen (kept here, so it is not
   // lost when the user opens a dive and comes back)
   bool _onlyFavorites = false;
@@ -51,62 +47,9 @@ class StateManager extends ChangeNotifier {
   AppLanguage get language => _language;
   UnitSystem get unitSystem => _unitSystem;
   ThemeMode get themeMode => _themeMode;
-  List<Dive> get publicDives => _publicDives;
+  int get selectedDiveId => _selectedDiveId;
   Dive? get editingDive => _editingDive;
   bool get onlyFavorites => _onlyFavorites;
-
-  /// Dives of the logged user, most recent first.
-  List<Dive> get myDives {
-    if (_user == null) return [];
-    final dives = List<Dive>.from(_userDives[_user!.id] ?? []);
-    // ISO dates (yyyy-MM-dd) can be compared as plain strings
-    dives.sort((a, b) => b.date.compareTo(a.date));
-    return dives;
-  }
-
-  List<Dive> get _allDives => [
-        ..._publicDives,
-        for (final dives in _userDives.values) ...dives,
-      ];
-
-  Dive? get selectedDive {
-    for (final dive in _allDives) {
-      if (dive.id == _selectedDiveId) return dive;
-    }
-    return null;
-  }
-
-  /// Id for a new dive: the biggest id of all lists + 1, so it never
-  /// collides with another dive (or with the favorites, which use ids).
-  int nextDiveId() {
-    var maxId = 0;
-    for (final dive in _allDives) {
-      if (dive.id > maxId) maxId = dive.id;
-    }
-    return maxId + 1;
-  }
-
-  /// Reads the JSON files into memory. Called once by the splash screen.
-  Future<void> initialize() async {
-    final publicData = json.decode(
-      await rootBundle.loadString('assets/json/public_dives.json'),
-    );
-    final List<dynamic> publicItems = publicData['dives'];
-    _publicDives = publicItems.map((item) => Dive.fromJson(item)).toList();
-
-    final userData = json.decode(
-      await rootBundle.loadString('assets/json/user_dives.json'),
-    );
-    final List<dynamic> users = userData['users'];
-    for (final userEntry in users) {
-      final int userId = userEntry['userId'];
-      final List<dynamic> diveItems = userEntry['dives'];
-      _userDives[userId] = diveItems
-          .map((item) => Dive.fromJson(item, ownerId: userId))
-          .toList();
-    }
-    notifyListeners();
-  }
 
   void showExplore() {
     _display = InDisplay.explore;
@@ -173,42 +116,43 @@ class StateManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  // The changes below stay only in memory: the JSON files are never written,
-  // so restarting the app brings back the original data.
+  // The form and the details screen already saved the change in the
+  // back-end; these methods only choose the next screen. The screens load
+  // their data again when they open, so they show the change.
 
-  void addDive(Dive dive) {
-    _userDives.putIfAbsent(dive.ownerId!, () => []).add(dive);
-    _display = InDisplay.myLogbook;
-    notifyListeners();
-  }
-
-  void updateDive(Dive dive) {
-    final dives = _userDives[dive.ownerId]!;
-    final index = dives.indexWhere((item) => item.id == dive.id);
-    dives[index] = dive;
+  /// After a new dive is saved: back to the logbook, where it appears.
+  void diveAdded() {
     _editingDive = null;
-    _display = InDisplay.diveDetails; // back to the details of the same dive
-    notifyListeners();
-  }
-
-  void deleteDive(Dive dive) {
-    _userDives[dive.ownerId]!.removeWhere((item) => item.id == dive.id);
-    // A deleted dive cannot stay in anyone's favorites
-    for (final favorites in _favorites.values) {
-      favorites.remove(dive.id);
-    }
     _display = InDisplay.myLogbook;
     notifyListeners();
   }
 
-  void login(User user) {
+  /// After a dive is edited: back to its details.
+  void diveUpdated() {
+    _editingDive = null;
+    _display = InDisplay.diveDetails;
+    notifyListeners();
+  }
+
+  /// After a dive is deleted. The database also removed it from the
+  /// favorites, so the local copy does the same.
+  void diveDeleted(int diveId) {
+    _favoriteIds.remove(diveId);
+    _display = InDisplay.myLogbook;
+    notifyListeners();
+  }
+
+  /// [favoriteIds] come from the favorites service, read by the login screen.
+  void login(User user, Set<int> favoriteIds) {
     _user = user;
+    _favoriteIds = favoriteIds;
     _display = InDisplay.myLogbook;
     notifyListeners();
   }
 
   void logout() {
     _user = null;
+    _favoriteIds = {};
     _onlyFavorites = false; // guests have no favorites
     _display = InDisplay.explore;
     notifyListeners();
@@ -236,18 +180,36 @@ class StateManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool isFavorite(int diveId) {
-    if (_user == null) return false;
-    return _favorites[_user!.id]?.contains(diveId) ?? false;
+  bool isFavorite(int diveId) => _favoriteIds.contains(diveId);
+
+  /// Favorites or unfavorites a dive in the favorites service.
+  /// The heart changes at once and goes back if the server fails;
+  /// returns false in that case, so the screen can show a message.
+  Future<bool> toggleFavorite(int diveId) async {
+    final user = _user;
+    if (user == null) return false;
+
+    final wasFavorite = _favoriteIds.contains(diveId);
+    _setFavorite(diveId, !wasFavorite);
+    try {
+      if (wasFavorite) {
+        await Api.removeFavorite(user.id, diveId);
+      } else {
+        await Api.addFavorite(user.id, diveId);
+      }
+      return true;
+    } catch (_) {
+      // Only undo if the same user is still logged in
+      if (_user == user) _setFavorite(diveId, wasFavorite);
+      return false;
+    }
   }
 
-  void toggleFavorite(int diveId) {
-    if (_user == null) return;
-    final favorites = _favorites.putIfAbsent(_user!.id, () => <int>{});
-    if (favorites.contains(diveId)) {
-      favorites.remove(diveId);
+  void _setFavorite(int diveId, bool favorite) {
+    if (favorite) {
+      _favoriteIds.add(diveId);
     } else {
-      favorites.add(diveId);
+      _favoriteIds.remove(diveId);
     }
     notifyListeners();
   }

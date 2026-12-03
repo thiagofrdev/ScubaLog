@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Artificial delay used by the screens before showing their data.
-/// The data is already in memory, so without it the loading would not be
-/// visible. Reduce it or set it to Duration.zero to turn it off.
-const loadingDelay = Duration(milliseconds: 600);
-
+/// Shown while a screen waits for the back-end.
 class LoadingIndicator extends StatelessWidget {
   final String? message;
 

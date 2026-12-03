@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../components/main_scaffold.dart';
 import '../models/dive.dart';
+import '../services.dart';
 import '../state_manager.dart';
 import '../translations.dart';
 import '../units.dart';
@@ -41,6 +42,9 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
   // Starts disabled (no red fields before the first try). After a failed
   // save, the fields are checked again as the user types, so errors go away.
   AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
+
+  // True while the dive is being sent to the server (the button waits)
+  bool _saving = false;
 
   // Values saved in English, like in the JSON files (shown translated)
   static const _gasOptions = ['Air', 'Nitrox 32', 'Nitrox 36'];
@@ -183,7 +187,7 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
     return number == null ? null : pressureFromDisplay(number.round());
   }
 
-  void _save() {
+  Future<void> _save() async {
     // Runs every validator; stops if any field has an error
     if (!_formKey.currentState!.validate()) {
       setState(() {
@@ -194,7 +198,7 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
 
     final editing = appState.editingDive;
     final dive = Dive(
-      id: editing?.id ?? appState.nextDiveId(),
+      id: editing?.id ?? 0, // a new dive gets its id from the database
       location: _locationController.text.trim(),
       date: _date!,
       maxDepthMeters: lengthFromDisplay(_parse(_depthController.text)!),
@@ -220,14 +224,29 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
       ownerId: appState.user!.id,
     );
 
-    // Taken before the screen changes, to show the message afterwards
+    // Taken before the await and the screen change, to show the message
     final messenger = ScaffoldMessenger.of(context);
-    if (editing == null) {
-      appState.addDive(dive);
-    } else {
-      appState.updateDive(dive);
+    setState(() {
+      _saving = true;
+    });
+    try {
+      if (editing == null) {
+        await Api.addDive(dive);
+        appState.diveAdded();
+      } else {
+        await Api.updateDive(dive);
+        appState.diveUpdated();
+      }
+      messenger.showSnackBar(SnackBar(content: Text(tr('diveSaved'))));
+    } catch (_) {
+      // Stays on the form, so nothing typed is lost
+      if (mounted) {
+        setState(() {
+          _saving = false;
+        });
+      }
+      messenger.showSnackBar(SnackBar(content: Text(tr('saveError'))));
     }
-    messenger.showSnackBar(SnackBar(content: Text(tr('diveSaved'))));
   }
 
   // ---------------------------------------------------------------------------
@@ -427,8 +446,14 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
               ),
               const SizedBox(height: 24),
               FilledButton.icon(
-                onPressed: _save,
-                icon: const Icon(Icons.check),
+                onPressed: _saving ? null : _save,
+                icon: _saving
+                    ? const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.check),
                 label: Text(tr('save')),
               ),
               const SizedBox(height: 16),

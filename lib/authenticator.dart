@@ -1,27 +1,18 @@
 import 'models/user.dart';
+import 'services.dart';
 
-/// Mocked authentication: the accounts are hardcoded (there is no back-end yet).
+/// Login through the "users" web service. The accounts and their passwords
+/// (as SHA-256 hashes) are in the database, no longer in the app's code.
 class Authenticator {
-  static final List<Map<String, dynamic>> _accounts = [
-    {'id': 1, 'name': 'Ana Costa', 'email': 'ana@scubalog.com', 'password': '123456'},
-    {'id': 2, 'name': 'Bruno Lima', 'email': 'bruno@scubalog.com', 'password': '123456'},
-  ];
-
   /// Returns the user when the credentials are right, or null otherwise.
+  /// Throws an exception when the server cannot be reached.
   static Future<User?> login(String email, String password) async {
-    // Simulates the time a real server would take to answer
-    await Future.delayed(const Duration(seconds: 1));
-
-    for (final account in _accounts) {
-      if (account['email'] == email.trim().toLowerCase() &&
-          account['password'] == password) {
-        return User(account['id'], account['name'], account['email']);
-      }
-    }
-    return null;
+    final data = await Api.login(email.trim().toLowerCase(), password);
+    if (data == null) return null;
+    return User(data['id'], data['name'], data['email']);
   }
 
-  static Future<void> logout() async {
-    await Future.delayed(const Duration(milliseconds: 300));
-  }
+  /// The server keeps no session, so logging out only forgets the user
+  /// in the app (see StateManager.logout).
+  static Future<void> logout() async {}
 }

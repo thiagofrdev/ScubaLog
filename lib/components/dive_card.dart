@@ -71,14 +71,7 @@ class DiveCard extends StatelessWidget {
                       isFavorite ? Icons.favorite : Icons.favorite_border,
                       color: colors.primary,
                     ),
-                    onPressed: () {
-                      // Favoriting needs to know who the user is
-                      if (appState.isLoggedIn) {
-                        appState.toggleFavorite(dive.id);
-                      } else {
-                        appState.showLogin();
-                      }
-                    },
+                    onPressed: () => toggleFavorite(context, dive.id),
                   ),
                 ],
               ),
@@ -87,5 +80,20 @@ class DiveCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Heart button of the cards and of the details screen. Favoriting needs to
+/// know who the user is, so guests go to the login screen.
+Future<void> toggleFavorite(BuildContext context, int diveId) async {
+  if (!appState.isLoggedIn) {
+    appState.showLogin();
+    return;
+  }
+  // Taken before the await, while the context is surely valid
+  final messenger = ScaffoldMessenger.of(context);
+  final saved = await appState.toggleFavorite(diveId);
+  if (!saved) {
+    messenger.showSnackBar(SnackBar(content: Text(tr('favoriteError'))));
   }
 }

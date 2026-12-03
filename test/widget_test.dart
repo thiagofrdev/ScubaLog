@@ -1,28 +1,37 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 import 'package:scubalog/authenticator.dart';
 import 'package:scubalog/models/dive.dart';
 import 'package:scubalog/models/user.dart';
+import 'package:scubalog/services.dart';
 import 'package:scubalog/state_manager.dart';
 import 'package:scubalog/translations.dart';
 import 'package:scubalog/units.dart';
 
-void main() {
-  // Needed to read the JSON assets (rootBundle) inside the tests
-  TestWidgetsFlutterBinding.ensureInitialized();
+/// Answer of the fake server, encoded in UTF-8 like the Flask services do.
+http.Response jsonResponse(Object body, [int status = 200]) {
+  return http.Response.bytes(utf8.encode(jsonEncode(body)), status);
+}
 
+void main() {
   // tr() and the formatters read the language from the global appState
   setUp(() => appState = StateManager());
 
   test('Dive.fromJson reads required and optional fields', () {
     final dive = Dive.fromJson({
       'id': 1,
+      'ownerId': 7,
       'location': 'Abrolhos, BA',
       'date': '2026-03-04',
       'maxDepthMeters': 18,
       'bottomTimeMinutes': 42,
       'waterTempCelsius': 25.5,
-    }, ownerId: 7);
+      'buddy': null,
+    });
 
     expect(dive.maxDepthMeters, 18.0);
     expect(dive.waterTempCelsius, 25.5);
@@ -82,39 +91,101 @@ void main() {
     expect(pressureFromDisplay(2901), 200);
   });
 
-  test('Add, update and delete a dive (only in memory)', () async {
-    await appState.initialize(); // reads the JSON files from the assets
-    appState.login(User(1, 'Ana Costa', 'ana@scubalog.com'));
-    final before = appState.myDives.length;
+  group('Back-end (fake server)', () {
+    // Every request goes to this list, so the tests can check the URLs
+    late List<http.Request> requests;
 
-    final newDive = Dive(
-      id: appState.nextDiveId(),
-      location: 'Ilha Grande, RJ',
-      date: '2026-10-04',
-      maxDepthMeters: 15,
-      bottomTimeMinutes: 40,
-      ownerId: 1,
-    );
-    expect(newDive.id, 109); // biggest id in the JSON files is 108 (public)
+    void fakeServer(http.Response Function(http.Request request) answer) {
+      requests = [];
+      client = MockClient((request) async {
+        requests.add(request);
+        return answer(request);
+      });
+    }
 
-    appState.addDive(newDive);
-    expect(appState.myDives.length, before + 1);
-    expect(appState.myDives.first.location, 'Ilha Grande, RJ'); // newest
+    test('Public feed asks for one page and keeps the accents', () async {
+      fakeServer((request) => jsonResponse([
+            {
+              'id': 106,
+              'ownerId': null,
+              'diverName': 'Diego Prado',
+              'location': 'Cozumel, México',
+              'date': '2026-02-11',
+              'maxDepthMeters': 25.0,
+              'bottomTimeMinutes': 48,
+              'image': 'dive_5.jpg',
+            },
+          ]));
 
-    appState.updateDive(Dive(
-      id: newDive.id,
-      location: 'Ilha Grande, RJ',
-      date: '2026-10-04',
-      maxDepthMeters: 15,
-      bottomTimeMinutes: 55,
-      ownerId: 1,
-    ));
-    expect(appState.myDives.first.bottomTimeMinutes, 55);
+      final dives = await Api.publicDives(105, 5, favoritesOf: 1);
+      expect(requests.single.url.path, '/public/105/5/favorites/1');
+      expect(dives.single.location, 'Cozumel, México');
+      expect(dives.single.ownerId, isNull);
+    });
 
-    appState.toggleFavorite(newDive.id);
-    appState.deleteDive(newDive);
-    expect(appState.myDives.length, before);
-    expect(appState.isFavorite(newDive.id), isFalse);
+    test('A new dive is sent as JSON to the owner logbook', () async {
+      fakeServer((request) => jsonResponse({'status': 'ok', 'id': 121}));
+
+      final id = await Api.addDive(Dive(
+        id: 0,
+        location: 'Ilha Grande, RJ',
+        date: '2026-10-04',
+        maxDepthMeters: 15,
+        bottomTimeMinutes: 40,
+        ownerId: 1,
+      ));
+      expect(id, 121); // chosen by the database
+      expect(requests.single.method, 'POST');
+      expect(requests.single.url.path, '/dive/1');
+      final body = jsonDecode(requests.single.body);
+      expect(body['location'], 'Ilha Grande, RJ');
+      expect(body['maxDepthMeters'], 15);
+    });
+
+    test('A dive that does not exist comes back as null', () async {
+      fakeServer((request) => jsonResponse({'status': 'error'}, 404));
+      expect(await Api.dive(999), isNull);
+    });
+
+    test('Authenticator accepts only the right credentials', () async {
+      fakeServer((request) {
+        final data = jsonDecode(request.body);
+        if (data['password'] != '123456') {
+          return jsonResponse({'status': 'error'}, 401);
+        }
+        return jsonResponse(
+            {'id': 1, 'name': 'Ana Costa', 'email': 'ana@scubalog.com'});
+      });
+
+      final user = await Authenticator.login(' Ana@scubalog.com', '123456');
+      expect(user?.name, 'Ana Costa');
+      // The e-mail is sent without spaces and in lower case
+      expect(jsonDecode(requests.first.body)['email'], 'ana@scubalog.com');
+
+      expect(await Authenticator.login('ana@scubalog.com', 'wrong'), isNull);
+    });
+
+    test('Server down: the request throws, so the screen shows the error',
+        () async {
+      fakeServer((request) => throw http.ClientException('connection refused'));
+      expect(Api.logbook(1, 0, 5), throwsA(isA<http.ClientException>()));
+      expect(await Api.isAvailable(), isFalse);
+    });
+
+    test('Favorite is saved in the server and undone if it fails', () async {
+      fakeServer((request) => jsonResponse({'status': 'ok'}));
+      appState.login(User(1, 'Ana Costa', 'ana@scubalog.com'), {101});
+
+      expect(await appState.toggleFavorite(102), isTrue);
+      expect(requests.single.method, 'POST');
+      expect(requests.single.url.path, '/favorite/1/102');
+      expect(appState.isFavorite(102), isTrue);
+
+      fakeServer((request) => jsonResponse({'status': 'error'}, 500));
+      expect(await appState.toggleFavorite(101), isFalse);
+      expect(requests.single.method, 'DELETE');
+      expect(appState.isFavorite(101), isTrue); // back as it was
+    });
   });
 
   test('Android back button returns like the back arrow', () {
@@ -122,7 +193,7 @@ void main() {
     appState.goBack();
     expect(appState.display, InDisplay.explore);
 
-    appState.login(User(1, 'Ana Costa', 'ana@scubalog.com'));
+    appState.login(User(1, 'Ana Costa', 'ana@scubalog.com'), {});
     appState.showDetails(1, InDisplay.myLogbook);
     appState.goBack();
     expect(appState.display, InDisplay.myLogbook); // where the details came from
@@ -133,16 +204,9 @@ void main() {
   });
 
   test('Favorites filter is turned off on logout', () {
-    appState.login(User(1, 'Ana Costa', 'ana@scubalog.com'));
+    appState.login(User(1, 'Ana Costa', 'ana@scubalog.com'), {});
     appState.setOnlyFavorites(true);
     appState.logout();
     expect(appState.onlyFavorites, isFalse);
-  });
-
-  test('Authenticator accepts only the right credentials', () async {
-    final user = await Authenticator.login('ana@scubalog.com', '123456');
-    expect(user?.name, 'Ana Costa');
-
-    expect(await Authenticator.login('ana@scubalog.com', 'wrong'), isNull);
   });
 }

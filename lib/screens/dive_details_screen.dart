@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../components/dive_card.dart';
 import '../components/dive_image.dart';
+import '../components/error_message.dart';
 import '../components/loading_indicator.dart';
 import '../components/main_scaffold.dart';
 import '../components/stat_card.dart';
 import '../models/dive.dart';
+import '../services.dart';
 import '../state_manager.dart';
 import '../translations.dart';
 import '../units.dart';
@@ -18,7 +21,10 @@ class DiveDetailsScreen extends StatefulWidget {
 }
 
 class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
+  Dive? _dive;
   bool _loading = true;
+  bool _error = false;
+  bool _deleting = false;
 
   @override
   void initState() {
@@ -26,21 +32,38 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
     _loadDive();
   }
 
+  /// Asks the dives service for the selected dive. It is always read again,
+  /// so the screen shows the changes made in the form.
   Future<void> _loadDive() async {
-    await Future.delayed(loadingDelay);
-    if (!mounted) return;
     setState(() {
-      _loading = false;
+      _loading = true;
+      _error = false;
     });
+    try {
+      final dive = await Api.dive(appState.selectedDiveId);
+      if (!mounted) return;
+      setState(() {
+        _dive = dive; // null if it does not exist anymore
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = true;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final dive = appState.selectedDive;
+    final dive = _dive;
 
     Widget body;
     if (_loading) {
       body = const LoadingIndicator();
+    } else if (_error) {
+      body = ErrorMessage(onRetry: _loadDive);
     } else if (dive == null) {
       body = Center(child: Text(tr('diveNotFound')));
     } else {
@@ -50,7 +73,7 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
     return MainScaffold(
       title: tr('detailsTitle'),
       onBack: appState.closeDetails,
-      actions: [if (dive != null) _favoriteButton(context, dive)],
+      actions: [if (dive != null && !_loading) _favoriteButton(context, dive)],
       body: body,
     );
   }
@@ -61,13 +84,7 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
     return IconButton(
       tooltip: tr(isFavorite ? 'removeFavorite' : 'addFavorite'),
       icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
-      onPressed: () {
-        if (appState.isLoggedIn) {
-          appState.toggleFavorite(dive.id);
-        } else {
-          appState.showLogin();
-        }
-      },
+      onPressed: () => toggleFavorite(context, dive.id),
     );
   }
 
@@ -186,15 +203,21 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
     return Row(
       children: [
         OutlinedButton.icon(
-          onPressed: () => appState.showDiveForm(dive: dive),
+          onPressed: _deleting ? null : () => appState.showDiveForm(dive: dive),
           icon: const Icon(Icons.edit_outlined),
           label: Text(tr('edit')),
         ),
         const SizedBox(width: 8),
         TextButton.icon(
-          onPressed: () => _confirmDelete(dive),
+          onPressed: _deleting ? null : () => _confirmDelete(dive),
           style: TextButton.styleFrom(foregroundColor: colors.error),
-          icon: const Icon(Icons.delete_outline),
+          icon: _deleting
+              ? const SizedBox(
+                  height: 18,
+                  width: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.delete_outline),
           label: Text(tr('delete')),
         ),
       ],
@@ -231,10 +254,23 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
     );
     if (confirmed != true || !mounted) return;
 
-    // Taken before the screen changes, to show the message afterwards
+    // Taken before the await and the screen change, to show the message
     final messenger = ScaffoldMessenger.of(context);
-    appState.deleteDive(dive);
-    messenger.showSnackBar(SnackBar(content: Text(tr('diveDeleted'))));
+    setState(() {
+      _deleting = true;
+    });
+    try {
+      await Api.deleteDive(dive);
+      appState.diveDeleted(dive.id);
+      messenger.showSnackBar(SnackBar(content: Text(tr('diveDeleted'))));
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _deleting = false;
+        });
+      }
+      messenger.showSnackBar(SnackBar(content: Text(tr('deleteError'))));
+    }
   }
 
   // Value on top and the label below, so long texts can wrap

@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../components/error_message.dart';
 import '../components/loading_indicator.dart';
 import '../components/main_scaffold.dart';
 import '../components/stat_card.dart';
-import '../models/dive.dart';
+import '../services.dart';
 import '../state_manager.dart';
 import '../translations.dart';
 import '../units.dart';
 
-/// Numbers about the logged user's dives. They are calculated from the
-/// current list, so they change when a dive is added, edited or deleted.
+/// Numbers about the logged user's dives, calculated by the statistics
+/// service, so they include every dive (the logbook arrives in pages).
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key});
 
@@ -18,7 +19,9 @@ class StatisticsScreen extends StatefulWidget {
 }
 
 class _StatisticsScreenState extends State<StatisticsScreen> {
+  Map<String, dynamic>? _statistics;
   bool _loading = true;
+  bool _error = false;
 
   @override
   void initState() {
@@ -27,21 +30,34 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Future<void> _loadStatistics() async {
-    await Future.delayed(loadingDelay);
-    if (!mounted) return;
     setState(() {
-      _loading = false;
+      _loading = true;
+      _error = false;
     });
+    try {
+      final statistics = await Api.statistics(appState.user!.id);
+      if (!mounted) return;
+      setState(() {
+        _statistics = statistics;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = true;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final dives = appState.myDives; // most recent first
-
     Widget body;
     if (_loading) {
       body = LoadingIndicator(message: tr('loadingStatistics'));
-    } else if (dives.isEmpty) {
+    } else if (_error) {
+      body = ErrorMessage(onRetry: _loadStatistics);
+    } else if (_statistics!['totalDives'] == 0) {
       body = Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
@@ -49,28 +65,18 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         ),
       );
     } else {
-      body = _statistics(dives);
+      body = _cards(_statistics!);
     }
 
     return MainScaffold(title: tr('statisticsTitle'), body: body);
   }
 
-  Widget _statistics(List<Dive> dives) {
-    // Totals
-    var totalMinutes = 0;
-    var totalDepth = 0.0;
-    var maxDepth = 0.0;
-    for (final dive in dives) {
-      totalMinutes += dive.bottomTimeMinutes;
-      totalDepth += dive.maxDepthMeters;
-      if (dive.maxDepthMeters > maxDepth) maxDepth = dive.maxDepthMeters;
-    }
-    final averageDepth = totalDepth / dives.length;
-
-    final lastDive = dives.first;
-    final favoriteSpot = _mostFrequentLocation(dives);
-    final favoriteSpotCount =
-        dives.where((dive) => dive.location == favoriteSpot).length;
+  /// [statistics] is the JSON of the service, e.g.
+  /// {"totalDives": 7, "totalBottomMinutes": 310, "maxDepthMeters": 24.0,
+  ///  "averageDepthMeters": 16.0, "lastDive": {"date": ..., "location": ...},
+  ///  "favoriteSpot": {"location": ..., "count": 2}}
+  Widget _cards(Map<String, dynamic> statistics) {
+    final int favoriteSpotCount = statistics['favoriteSpot']['count'];
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -78,12 +84,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         _pair(
           StatCard(
             icon: Icons.scuba_diving,
-            value: '${dives.length}',
+            value: '${statistics['totalDives']}',
             label: tr('totalDives'),
           ),
           StatCard(
             icon: Icons.timer_outlined,
-            value: _formatDuration(totalMinutes),
+            value: _formatDuration(statistics['totalBottomMinutes']),
             label: tr('totalBottomTime'),
           ),
         ),
@@ -91,26 +97,29 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         _pair(
           StatCard(
             icon: Icons.arrow_downward,
-            value: formatLength(maxDepth),
+            value: formatLength(_toDouble(statistics['maxDepthMeters'])),
             label: tr('maxDepth'),
           ),
           StatCard(
             icon: Icons.straighten,
-            value: formatLength(averageDepth, fixedDecimal: true),
+            value: formatLength(
+              _toDouble(statistics['averageDepthMeters']),
+              fixedDecimal: true,
+            ),
             label: tr('averageDepth'),
           ),
         ),
         const SizedBox(height: 12),
         StatCard(
           icon: Icons.event,
-          value: formatDate(lastDive.date),
+          value: formatDate(statistics['lastDive']['date']),
           label: tr('lastDive'),
-          detail: lastDive.location,
+          detail: statistics['lastDive']['location'],
         ),
         const SizedBox(height: 12),
         StatCard(
           icon: Icons.place_outlined,
-          value: favoriteSpot,
+          value: statistics['favoriteSpot']['location'],
           label: tr('favoriteSpot'),
           detail: favoriteSpotCount == 1
               ? tr('oneDive')
@@ -119,6 +128,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       ],
     );
   }
+
+  // In JSON, "24" is read as int and "24.5" as double
+  double _toDouble(dynamic value) => (value as num).toDouble();
 
   // Two cards side by side with the same height
   Widget _pair(Widget left, Widget right) {
@@ -137,20 +149,5 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   /// 125 minutes -> "2h 5m"
   String _formatDuration(int minutes) {
     return '${minutes ~/ 60}h ${minutes % 60}m';
-  }
-
-  /// Location that appears most often. On a tie, the most recent one wins
-  /// (the list is sorted from the most recent dive).
-  String _mostFrequentLocation(List<Dive> dives) {
-    final counts = <String, int>{};
-    for (final dive in dives) {
-      counts[dive.location] = (counts[dive.location] ?? 0) + 1;
-    }
-
-    var best = dives.first.location;
-    for (final dive in dives) {
-      if (counts[dive.location]! > counts[best]!) best = dive.location;
-    }
-    return best;
   }
 }

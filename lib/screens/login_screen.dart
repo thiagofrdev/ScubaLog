@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../authenticator.dart';
 import '../components/main_scaffold.dart';
+import '../services.dart';
 import '../state_manager.dart';
 import '../translations.dart';
 
@@ -16,7 +17,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _loading = false;
-  bool _invalidCredentials = false;
+  // Message shown under the fields (wrong password or server down)
+  String? _errorKey;
 
   @override
   void dispose() {
@@ -28,23 +30,34 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _login() async {
     setState(() {
       _loading = true;
-      _invalidCredentials = false;
+      _errorKey = null;
     });
 
-    final user = await Authenticator.login(
-      _emailController.text,
-      _passwordController.text,
-    );
-    if (!mounted) return;
-
-    if (user == null) {
-      setState(() {
-        _loading = false;
-        _invalidCredentials = true;
-      });
-    } else {
-      appState.login(user);
+    try {
+      final user = await Authenticator.login(
+        _emailController.text,
+        _passwordController.text,
+      );
+      if (user == null) {
+        _showError('invalidCredentials');
+        return;
+      }
+      // The hearts of the cards need the user's favorites, kept by the
+      // favorites service
+      final favoriteIds = await Api.favorites(user.id);
+      if (!mounted) return;
+      appState.login(user, favoriteIds);
+    } catch (_) {
+      _showError('serverError');
     }
+  }
+
+  void _showError(String key) {
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _errorKey = key;
+    });
   }
 
   // Tapping a test account fills the fields (handy for the demo)
@@ -52,7 +65,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _emailController.text = email;
       _passwordController.text = '123456';
-      _invalidCredentials = false;
+      _errorKey = null;
     });
   }
 
@@ -103,10 +116,10 @@ class _LoginScreenState extends State<LoginScreen> {
               border: const OutlineInputBorder(),
             ),
           ),
-          if (_invalidCredentials) ...[
+          if (_errorKey != null) ...[
             const SizedBox(height: 12),
             Text(
-              tr('invalidCredentials'),
+              tr(_errorKey!),
               style: TextStyle(color: colors.error),
             ),
           ],
