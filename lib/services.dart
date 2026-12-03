@@ -24,6 +24,11 @@ final String filesUrl = 'http://$server:5105';
 /// How long the app waits for an answer before showing an error.
 const requestTimeout = Duration(seconds: 10);
 
+/// Dives per page in the lazy-loaded lists. Small on purpose, so the next
+/// pages arriving while scrolling can be seen.
+const explorePageSize = 4;
+const logbookPageSize = 4;
+
 /// URL of a dive photo served by the nginx container ("files").
 /// e.g. imageUrl('dive_1.jpg') -> http://10.0.2.2:5105/dive_1.jpg
 String imageUrl(String file) => '$filesUrl/$file';
