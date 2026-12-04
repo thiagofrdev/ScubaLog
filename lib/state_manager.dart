@@ -182,6 +182,17 @@ class StateManager extends ChangeNotifier {
 
   bool isFavorite(int diveId) => _favoriteIds.contains(diveId);
 
+  /// Reads the favorites again from the server, which has the final word
+  /// (they may have changed elsewhere since the login).
+  Future<void> reloadFavorites() async {
+    final user = _user;
+    if (user == null) return;
+    final favoriteIds = await Api.favorites(user.id);
+    if (_user != user) return; // logged out while waiting
+    _favoriteIds = favoriteIds;
+    notifyListeners();
+  }
+
   /// Favorites or unfavorites a dive in the favorites service.
   /// The heart changes at once and goes back if the server fails;
   /// returns false in that case, so the screen can show a message.

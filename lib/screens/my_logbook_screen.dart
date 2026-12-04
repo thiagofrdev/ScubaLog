@@ -1,79 +1,33 @@
 import 'package:flutter/material.dart';
 
-import '../components/dive_card.dart';
-import '../components/error_message.dart';
-import '../components/loading_indicator.dart';
+import '../components/lazy_dive_list.dart';
 import '../components/main_scaffold.dart';
-import '../models/dive.dart';
 import '../services.dart';
 import '../state_manager.dart';
 import '../translations.dart';
 
 /// Dives of the logged user, most recent first.
-class MyLogbookScreen extends StatefulWidget {
+class MyLogbookScreen extends StatelessWidget {
   const MyLogbookScreen({super.key});
 
   @override
-  State<MyLogbookScreen> createState() => _MyLogbookScreenState();
-}
-
-class _MyLogbookScreenState extends State<MyLogbookScreen> {
-  List<Dive> _dives = [];
-  bool _loading = true;
-  bool _error = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadDives();
-  }
-
-  /// Asks the dives service for the logged user's dives (most recent first).
-  Future<void> _loadDives() async {
-    setState(() {
-      _loading = true;
-      _error = false;
-    });
-    try {
-      final dives = await Api.logbook(appState.user!.id, 0, 100);
-      if (!mounted) return;
-      setState(() {
-        _dives = dives;
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = true;
-      });
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final dives = _dives;
-
-    Widget body;
-    if (_loading) {
-      body = LoadingIndicator(message: tr('loadingLogbook'));
-    } else if (_error) {
-      body = ErrorMessage(onRetry: _loadDives);
-    } else if (dives.isEmpty) {
-      body = _emptyState(context);
-    } else {
-      body = ListView.builder(
-        // Extra space at the bottom so the + button does not cover the last card
-        padding: const EdgeInsets.only(top: 8, bottom: 88),
-        itemCount: dives.length,
-        itemBuilder: (context, index) =>
-            DiveCard(dive: dives[index], origin: InDisplay.myLogbook),
-      );
-    }
+    final userId = appState.user!.id;
 
     return MainScaffold(
       title: tr('myLogbookTitle'),
-      body: body,
+      body: LazyDiveList(
+        pageSize: logbookPageSize,
+        // Paginated by OFFSET: the logbook is ordered by date, not by id, so
+        // the app says how many dives it already has and the server skips them
+        loadPage: (loaded) =>
+            Api.logbook(userId, loaded.length, logbookPageSize),
+        origin: InDisplay.myLogbook,
+        loadingMessage: tr('loadingLogbook'),
+        empty: _emptyState(context),
+        // Extra space at the bottom so the + button does not cover the last card
+        bottomPadding: 88,
+      ),
       floatingActionButton: FloatingActionButton(
         tooltip: tr('newDive'),
         onPressed: () => appState.showDiveForm(),
@@ -86,9 +40,10 @@ class _MyLogbookScreenState extends State<MyLogbookScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
+    // Inside the list (so pull to refresh works), a bit below the top
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.fromLTRB(32, 96, 32, 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
