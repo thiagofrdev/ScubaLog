@@ -4,7 +4,6 @@ import '../services.dart';
 import '../state_manager.dart';
 import '../translations.dart';
 
-/// Welcome screen shown while the app checks that the back-end is running.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -22,14 +21,10 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _start() async {
-    // Android keeps its own launch screen until Flutter draws the first
-    // frame, so the 2 seconds only start counting once this screen is visible
     await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
     await _connect();
   }
 
-  /// Asks the dives service if it is running and waits at least 2 seconds,
-  /// both at the same time, so the splash does not just blink.
   Future<void> _connect() async {
     setState(() {
       _serverDown = false;
@@ -54,8 +49,6 @@ class _SplashScreenState extends State<SplashScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    // The logo stays exactly in the center, where Android draws the app icon
-    // on its own launch screen, so the change between both is not noticed.
     return Scaffold(
       body: Stack(
         children: [
@@ -63,7 +56,7 @@ class _SplashScreenState extends State<SplashScreen> {
             child: Image.asset('assets/images/app_logo.png', width: 160),
           ),
           Align(
-            alignment: const Alignment(0, 0.6), // below the logo
+            alignment: const Alignment(0, 0.6),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

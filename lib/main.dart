@@ -24,21 +24,16 @@ void main() {
 class ScubaLogApp extends StatelessWidget {
   const ScubaLogApp({super.key});
 
-  // Ocean blue: every color of the app is generated from it (light and dark)
   static const _seedColor = Color(0xFF0277BD);
 
   @override
   Widget build(BuildContext context) {
-    // Watched here too, so the theme and Flutter's own widgets follow the
-    // choices made in the preferences menu
     final state = context.watch<StateManager>();
     final language = state.language;
 
     return MaterialApp(
       title: 'ScubaLog',
       debugShowCheckedModeBanner: false,
-      // The screens only use Theme.of(context).colorScheme, never fixed
-      // colors, so switching between these two themes is all it takes
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: _seedColor),
       ),
@@ -48,10 +43,7 @@ class ScubaLogApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      themeMode: state.themeMode, // system (default), light or dark
-      // Our texts come from translations.dart; these delegates translate
-      // the texts that belong to Flutter itself (date picker, dialogs...).
-      // AppLanguage names are the language codes: pt, en, es.
+      themeMode: state.themeMode,
       locale: Locale(language.name),
       supportedLocales: [
         for (final appLanguage in AppLanguage.values) Locale(appLanguage.name),
@@ -62,18 +54,13 @@ class ScubaLogApp extends StatelessWidget {
   }
 }
 
-/// Shows the screen chosen in the state manager.
 class MainScreen extends StatelessWidget {
   const MainScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // watch() rebuilds this widget every time notifyListeners() is called
     appState = context.watch<StateManager>();
 
-    // Android back button: as there is no Navigator stack, PopScope decides
-    // what it does. On Explore it closes the app (canPop: true); on the other
-    // screens it is blocked and goBack() does what the back arrow does.
     return PopScope(
       canPop: appState.display == InDisplay.explore,
       onPopInvokedWithResult: (didPop, result) {
@@ -84,9 +71,6 @@ class MainScreen extends StatelessWidget {
   }
 
   Widget _currentScreen() {
-    // The screens are NOT const on purpose: Flutter skips rebuilding a const
-    // widget, and the screens must rebuild when the state changes
-    // (favorites, language...). Their State (and _loading) is kept.
     switch (appState.display) {
       case InDisplay.splash:
         return SplashScreen();

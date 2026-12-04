@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../translations.dart';
 
-/// Shown when the back-end could not be reached, with a button to try again.
 class ErrorMessage extends StatelessWidget {
   final VoidCallback onRetry;
 

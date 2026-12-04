@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Shown while a screen waits for the back-end.
 class LoadingIndicator extends StatelessWidget {
   final String? message;
 

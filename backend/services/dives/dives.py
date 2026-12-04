@@ -6,8 +6,6 @@ service = database.create_service(
     "dives", "Web service with the public dives and each user's logbook"
 )
 
-# Column in the database -> key in the JSON. The app keeps reading the same
-# keys it used to read from the old JSON files (maxDepthMeters, gasType...).
 FIELDS = [
     ("location", "location"),
     ("date", "date"),
@@ -43,14 +41,9 @@ SELECT_DIVES = (
 )
 
 
-# ---------------------------------------------------------------------------
-# Lists (lazy-loading: the app asks for one page at a time)
-# ---------------------------------------------------------------------------
-
-# Public feed (Explore), paginated by cursor: up to "page_size" dives with id
-# greater than "last_id". Use last_id = 0 for the first page and then the id
-# of the last dive received.
 @service.get("/public/<int:last_id>/<int:page_size>")
+
+
 def get_public_dives(last_id, page_size):
     dives = database.query(
         SELECT_DIVES
@@ -61,8 +54,9 @@ def get_public_dives(last_id, page_size):
     return dives
 
 
-# Same feed, only with the dives the user marked as favorite.
 @service.get("/public/<int:last_id>/<int:page_size>/favorites/<int:user_id>")
+
+
 def get_favorite_public_dives(last_id, page_size, user_id):
     dives = database.query(
         SELECT_DIVES
@@ -74,10 +68,9 @@ def get_favorite_public_dives(last_id, page_size, user_id):
     return dives
 
 
-# Logbook of a user, most recent dive first. As it is ordered by date and not
-# by id, the cursor does not work here: it is paginated with OFFSET (skip the
-# dives already received) and LIMIT (page size).
 @service.get("/logbook/<int:user_id>/<int:offset>/<int:page_size>")
+
+
 def get_logbook(user_id, offset, page_size):
     dives = database.query(
         SELECT_DIVES
@@ -89,6 +82,8 @@ def get_logbook(user_id, offset, page_size):
 
 
 @service.get("/dive/<int:dive_id>")
+
+
 def get_dive(dive_id):
     dives = database.query(SELECT_DIVES + "WHERE dives.id = %s", (dive_id,))
     if not dives:
@@ -96,18 +91,11 @@ def get_dive(dive_id):
     return dives[0]
 
 
-# ---------------------------------------------------------------------------
-# Create, edit and delete (only the owner's logbook dives)
-# ---------------------------------------------------------------------------
-
 def read_dive_from_body():
-    """Reads the dive sent as JSON in the request body.
-    Returns (values, error message)."""
     data = request.get_json(silent=True) or {}
     for key in REQUIRED:
         if data.get(key) in (None, ""):
             return None, f"missing field: {key}"
-    # Empty optional fields are saved as NULL
     values = [data.get(key) if data.get(key) != "" else None for _, key in FIELDS]
     return values, None
 
@@ -119,8 +107,9 @@ def dive_belongs_to(dive_id, owner_id):
     return len(rows) > 0
 
 
-# Body: the dive as JSON (same keys returned by the GET routes).
 @service.post("/dive/<int:owner_id>")
+
+
 def add_dive(owner_id):
     values, message = read_dive_from_body()
     if message:
@@ -133,13 +122,14 @@ def add_dive(owner_id):
             f"INSERT INTO dives (owner_id, {columns}) VALUES (%s, {marks})",
             [owner_id] + values,
         )
-        # The database chooses the id (AUTO_INCREMENT) and the app gets it back
         return database.ok(id=cursor.lastrowid)
     except Exception:
         return database.error("error saving the dive", 500)
 
 
 @service.put("/dive/<int:owner_id>/<int:dive_id>")
+
+
 def update_dive(owner_id, dive_id):
     if not dive_belongs_to(dive_id, owner_id):
         return database.error("dive not found in this logbook", 404)
@@ -159,8 +149,9 @@ def update_dive(owner_id, dive_id):
         return database.error("error saving the dive", 500)
 
 
-# The favorites of this dive are removed by the database (ON DELETE CASCADE).
 @service.delete("/dive/<int:owner_id>/<int:dive_id>")
+
+
 def delete_dive(owner_id, dive_id):
     if not dive_belongs_to(dive_id, owner_id):
         return database.error("dive not found in this logbook", 404)

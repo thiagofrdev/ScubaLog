@@ -1,13 +1,3 @@
-# ScubaLog back-end: one container per web service, plus the database and
-# the file server.
-#   database   -> MySQL, created from database/scubalog.sql
-#   files      -> nginx serving the dive photos (files/)
-#   dives      -> public feed, logbook and create/edit/delete of dives
-#   favorites  -> favorite dives of each user
-#   users      -> login
-#   statistics -> numbers about a user's logbook
-#
-# Run from this folder:  docker compose up -d --build
 name: scubalog
 
 services:
@@ -21,11 +11,10 @@ services:
       MYSQL_DATABASE: scubalog
     volumes:
       - database-data:/var/lib/mysql
-      # Scripts in this folder run the first time the database starts
       - ./database:/docker-entrypoint-initdb.d
     ports:
       - 5106:3306
-    healthcheck: # the services only start when MySQL accepts connections
+    healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-padmin"]
       interval: 5s
       timeout: 5s
@@ -42,8 +31,6 @@ services:
     ports:
       - 5105:80
 
-  # The four services below use the same image ("scubalog-service") and the
-  # same code folder; only the file each container runs changes.
   dives:
     build: ./dockerfiles/python
     image: scubalog-service

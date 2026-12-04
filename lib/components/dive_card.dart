@@ -6,10 +6,9 @@ import '../translations.dart';
 import '../units.dart';
 import 'dive_image.dart';
 
-/// Card used in the dive lists (Explore and My Logbook).
 class DiveCard extends StatelessWidget {
   final Dive dive;
-  final InDisplay origin; // screen to return to when leaving the details
+  final InDisplay origin;
 
   const DiveCard({super.key, required this.dive, required this.origin});
 
@@ -83,14 +82,11 @@ class DiveCard extends StatelessWidget {
   }
 }
 
-/// Heart button of the cards and of the details screen. Favoriting needs to
-/// know who the user is, so guests go to the login screen.
 Future<void> toggleFavorite(BuildContext context, int diveId) async {
   if (!appState.isLoggedIn) {
     appState.showLogin();
     return;
   }
-  // Taken before the await, while the context is surely valid
   final messenger = ScaffoldMessenger.of(context);
   final saved = await appState.toggleFavorite(diveId);
   if (!saved) {

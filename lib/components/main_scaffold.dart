@@ -5,17 +5,12 @@ import '../state_manager.dart';
 import '../translations.dart';
 import '../units.dart';
 
-/// Scaffold shared by the screens: AppBar with login/account menu and,
-/// for logged users, the bottom navigation bar.
 class MainScaffold extends StatelessWidget {
   final String title;
   final Widget body;
-  // When set, shows a back arrow and hides the bottom bar and account menu
-  // (used by the screens that are not tabs: details and login).
   final VoidCallback? onBack;
   final List<Widget> actions;
   final Widget? floatingActionButton;
-  // The form hides it: changing units while typing would mix up the values
   final bool showPreferences;
 
   const MainScaffold({
@@ -28,7 +23,6 @@ class MainScaffold extends StatelessWidget {
     this.showPreferences = true,
   });
 
-  // Screens reachable from the bottom bar, in the order of the tabs
   static const _tabs = [
     InDisplay.explore,
     InDisplay.myLogbook,
@@ -62,15 +56,12 @@ class MainScaffold extends StatelessWidget {
     );
   }
 
-  // Translation key of each theme option
   static const _themeLabels = {
     ThemeMode.system: 'themeSystem',
     ThemeMode.light: 'themeLight',
     ThemeMode.dark: 'themeDark',
   };
 
-  /// Language, unit system and theme. The items have different value types,
-  /// so onSelected checks which kind of option was chosen.
   Widget _preferencesMenu() {
     return PopupMenuButton<Object>(
       tooltip: tr('preferences'),
@@ -94,7 +85,7 @@ class MainScaffold extends StatelessWidget {
           CheckedPopupMenuItem(
             value: unitSystem,
             checked: unitSystem == appState.unitSystem,
-            child: Text(tr(unitSystem.name)), // 'metric' or 'imperial'
+            child: Text(tr(unitSystem.name)),
           ),
         const PopupMenuDivider(),
         PopupMenuItem(enabled: false, child: Text(tr('theme'))),
@@ -132,8 +123,6 @@ class MainScaffold extends StatelessWidget {
         }
       },
       itemBuilder: (context) => [
-        // Disabled item: only shows who is logged in. The explicit color
-        // avoids the greyed-out look of disabled items.
         PopupMenuItem(
           enabled: false,
           child: ListTile(

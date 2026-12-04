@@ -1,4 +1,3 @@
-/// A logged user. The password is not stored here, only in the Authenticator.
 class User {
   final int _id;
   final String _name;

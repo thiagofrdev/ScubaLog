@@ -1,33 +1,20 @@
--- ScubaLog database. MySQL runs this file the first time the "database"
--- container starts (with an empty volume). To run it again:
---   docker compose down -v   and then   docker compose up -d --build
---
--- The dives below are the ones that used to be in assets/json
--- (public_dives.json and user_dives.json), plus a few extra public dives
--- so the Explore feed has several pages.
-
 SET NAMES utf8mb4;
 
 CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   email VARCHAR(100) NOT NULL UNIQUE,
-  -- The password is never stored as plain text, only its SHA-256 hash
   password_hash CHAR(64) NOT NULL
 );
 
 CREATE TABLE dives (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  -- Owner of a logbook dive. NULL for the public dives shown in Explore,
-  -- which have the diver's name instead.
   owner_id INT NULL,
   diver_name VARCHAR(100) NULL,
-  -- Required fields
   location VARCHAR(120) NOT NULL,
   date DATE NOT NULL,
   max_depth_meters DOUBLE NOT NULL,
   bottom_time_minutes INT NOT NULL,
-  -- Optional fields
   notes TEXT NULL,
   water_temp_celsius DOUBLE NULL,
   visibility_meters DOUBLE NULL,
@@ -39,7 +26,6 @@ CREATE TABLE dives (
   equipment VARCHAR(200) NULL,
   weight_kg DOUBLE NULL,
   sea_conditions VARCHAR(20) NULL,
-  -- File name of the photo, served by the "files" container
   image VARCHAR(100) NOT NULL DEFAULT 'default_dive.jpg',
   FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
 );
@@ -47,13 +33,11 @@ CREATE TABLE dives (
 CREATE TABLE favorites (
   user_id INT NOT NULL,
   dive_id INT NOT NULL,
-  PRIMARY KEY (user_id, dive_id), -- a dive is favorited only once per user
+  PRIMARY KEY (user_id, dive_id),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  -- Deleting a dive also removes it from everyone's favorites
   FOREIGN KEY (dive_id) REFERENCES dives(id) ON DELETE CASCADE
 );
 
--- Test accounts (password 123456)
 INSERT INTO users (id, name, email, password_hash) VALUES
 (1, 'Ana Costa', 'ana@scubalog.com', SHA2('123456', 256)),
 (2, 'Bruno Lima', 'bruno@scubalog.com', SHA2('123456', 256));

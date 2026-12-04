@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../services.dart';
 
-/// Picture of a dive, downloaded from the file server (nginx container).
 class DiveImage extends StatelessWidget {
-  final String image; // file name, e.g. "dive_1.jpg"
+  final String image;
   final double height;
 
   const DiveImage({super.key, required this.image, required this.height});
@@ -16,12 +15,10 @@ class DiveImage extends StatelessWidget {
       height: height,
       width: double.infinity,
       fit: BoxFit.cover,
-      // While the photo is downloading
       loadingBuilder: (context, child, progress) {
-        if (progress == null) return child; // finished
+        if (progress == null) return child;
         return _placeholder(context, const CircularProgressIndicator());
       },
-      // Safety net: without the photo (or the server), show an icon
       errorBuilder: (context, error, stackTrace) => _placeholder(
         context,
         Icon(

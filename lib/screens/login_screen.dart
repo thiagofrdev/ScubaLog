@@ -17,7 +17,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _loading = false;
-  // Message shown under the fields (wrong password or server down)
   String? _errorKey;
 
   @override
@@ -42,8 +41,6 @@ class _LoginScreenState extends State<LoginScreen> {
         _showError('invalidCredentials');
         return;
       }
-      // The hearts of the cards need the user's favorites, kept by the
-      // favorites service
       final favoriteIds = await Api.favorites(user.id);
       if (!mounted) return;
       appState.login(user, favoriteIds);
@@ -60,7 +57,6 @@ class _LoginScreenState extends State<LoginScreen> {
     });
   }
 
-  // Tapping a test account fills the fields (handy for the demo)
   void _fillAccount(String email) {
     setState(() {
       _emailController.text = email;

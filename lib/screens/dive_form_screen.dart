@@ -7,8 +7,6 @@ import '../state_manager.dart';
 import '../translations.dart';
 import '../units.dart';
 
-/// Creates a new dive or edits an existing one (appState.editingDive).
-/// Values are typed in the unit system chosen by the user and saved in metric.
 class DiveFormScreen extends StatefulWidget {
   const DiveFormScreen({super.key});
 
@@ -19,12 +17,10 @@ class DiveFormScreen extends StatefulWidget {
 class _DiveFormScreenState extends State<DiveFormScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  // Required
   final _locationController = TextEditingController();
-  final _dateController = TextEditingController(); // only shows the date
+  final _dateController = TextEditingController();
   final _depthController = TextEditingController();
   final _bottomTimeController = TextEditingController();
-  // Optional
   final _waterTempController = TextEditingController();
   final _visibilityController = TextEditingController();
   final _tankSizeController = TextEditingController();
@@ -35,18 +31,14 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
   final _equipmentController = TextEditingController();
   final _notesController = TextEditingController();
 
-  String? _date; // ISO format (yyyy-MM-dd), chosen in the date picker
+  String? _date;
   String? _gasType;
   String? _seaConditions;
 
-  // Starts disabled (no red fields before the first try). After a failed
-  // save, the fields are checked again as the user types, so errors go away.
   AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
 
-  // True while the dive is being sent to the server (the button waits)
   bool _saving = false;
 
-  // Values saved in English, like in the JSON files (shown translated)
   static const _gasOptions = ['Air', 'Nitrox 32', 'Nitrox 36'];
   static const _seaOptions = ['Calm', 'Moderate', 'Rough'];
 
@@ -54,9 +46,8 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
   void initState() {
     super.initState();
     final dive = appState.editingDive;
-    if (dive == null) return; // new dive: empty form
+    if (dive == null) return;
 
-    // Editing: fill the fields, converting to the unit system in use
     _locationController.text = dive.location;
     _date = dive.date;
     _dateController.text = formatDate(dive.date);
@@ -106,13 +97,11 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
     super.dispose();
   }
 
-  // Empty text for null values, otherwise the converted number
   String _show(double? value, double Function(double) toDisplay) {
     if (value == null) return '';
     return formatNumber(toDisplay(value));
   }
 
-  // Accepts "28.5" and also "28,5" (comma typed on the keyboard)
   double? _parse(String text) =>
       double.tryParse(text.trim().replaceAll(',', '.'));
 
@@ -121,12 +110,11 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
       context: context,
       initialDate: _date == null ? DateTime.now() : DateTime.parse(_date!),
       firstDate: DateTime(1990),
-      lastDate: DateTime.now(), // a dive cannot be in the future
+      lastDate: DateTime.now(),
     );
     if (picked == null || !mounted) return;
 
     setState(() {
-      // Back to the ISO format used in the JSON files
       final month = picked.month.toString().padLeft(2, '0');
       final day = picked.day.toString().padLeft(2, '0');
       _date = '${picked.year}-$month-$day';
@@ -134,17 +122,11 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
     });
   }
 
-  // ---------------------------------------------------------------------------
-  // Validation
-  // ---------------------------------------------------------------------------
-
   String? _validateText(String? value) {
     if (value == null || value.trim().isEmpty) return tr('requiredField');
     return null;
   }
 
-  /// Empty is allowed for optional fields. When filled, it must be a valid
-  /// number, greater than zero ([positive]) and not above [max].
   String? _validateNumber(
     String? value, {
     bool required = false,
@@ -165,10 +147,6 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
     return null;
   }
 
-  // ---------------------------------------------------------------------------
-  // Saving
-  // ---------------------------------------------------------------------------
-
   String? _optionalText(TextEditingController controller) {
     final text = controller.text.trim();
     return text.isEmpty ? null : text;
@@ -188,7 +166,6 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
   }
 
   Future<void> _save() async {
-    // Runs every validator; stops if any field has an error
     if (!_formKey.currentState!.validate()) {
       setState(() {
         _autovalidateMode = AutovalidateMode.onUserInteraction;
@@ -198,7 +175,7 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
 
     final editing = appState.editingDive;
     final dive = Dive(
-      id: editing?.id ?? 0, // a new dive gets its id from the database
+      id: editing?.id ?? 0,
       location: _locationController.text.trim(),
       date: _date!,
       maxDepthMeters: lengthFromDisplay(_parse(_depthController.text)!),
@@ -224,7 +201,6 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
       ownerId: appState.user!.id,
     );
 
-    // Taken before the await and the screen change, to show the message
     final messenger = ScaffoldMessenger.of(context);
     setState(() {
       _saving = true;
@@ -239,7 +215,6 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
       }
       messenger.showSnackBar(SnackBar(content: Text(tr('diveSaved'))));
     } catch (_) {
-      // Stays on the form, so nothing typed is lost
       if (mounted) {
         setState(() {
           _saving = false;
@@ -248,10 +223,6 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
       messenger.showSnackBar(SnackBar(content: Text(tr('saveError'))));
     }
   }
-
-  // ---------------------------------------------------------------------------
-  // Layout
-  // ---------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -262,9 +233,6 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
       title: tr(isEditing ? 'editDive' : 'newDive'),
       onBack: appState.closeDiveForm,
       showPreferences: false,
-      // SingleChildScrollView + Column instead of ListView on purpose:
-      // ListView removes the fields that scroll out of the screen, and then
-      // validate() would skip them (e.g. an empty "Location" at the top).
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -288,7 +256,7 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _dateController,
-                readOnly: true, // the date comes from the calendar, not typed
+                readOnly: true,
                 onTap: _pickDate,
                 decoration: _decoration(
                   tr('date'),
@@ -309,7 +277,6 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
                   unit: lengthUnit(),
                   required: true,
                 ),
-                // Limit of 100 m, converted to the unit in use
                 validator: (value) => _validateNumber(
                   value,
                   required: true,
@@ -345,7 +312,6 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
                   Icons.thermostat,
                   unit: temperatureUnit(),
                 ),
-                // Water can be at 0 °C or below, so no "positive" rule
                 validator: (value) => _validateNumber(value, positive: false),
               ),
               const SizedBox(height: 12),
@@ -464,8 +430,6 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
     );
   }
 
-  /// Label like "Max depth (m) *": the unit is part of the label, so it is
-  /// visible even before the user types.
   InputDecoration _decoration(
     String label,
     IconData? icon, {
@@ -480,11 +444,10 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
       labelText: text,
       prefixIcon: icon == null ? null : Icon(icon),
       border: const OutlineInputBorder(),
-      alignLabelWithHint: true, // label at the top of the notes field
+      alignLabelWithHint: true,
     );
   }
 
-  // Two short fields side by side
   Widget _pair(Widget left, Widget right) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -496,8 +459,6 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
     );
   }
 
-  /// Dropdown with a "not informed" option (null) plus [options].
-  /// [prefix] is used to translate the values (e.g. "sea" + "Calm").
   Widget _dropdown({
     required String label,
     required String? value,
@@ -513,7 +474,6 @@ class _DiveFormScreenState extends State<DiveFormScreen> {
         DropdownMenuItem(value: null, child: Text(tr('notInformed'))),
         for (final option in options)
           DropdownMenuItem(value: option, child: Text(trValue(prefix, option))),
-        // Keeps a value from the JSON that is not in the list
         if (value != null && !options.contains(value))
           DropdownMenuItem(value: value, child: Text(value)),
       ],

@@ -9,8 +9,6 @@ import '../state_manager.dart';
 import '../translations.dart';
 import '../units.dart';
 
-/// Numbers about the logged user's dives, calculated by the statistics
-/// service, so they include every dive (the logbook arrives in pages).
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key});
 
@@ -71,10 +69,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     return MainScaffold(title: tr('statisticsTitle'), body: body);
   }
 
-  /// [statistics] is the JSON of the service, e.g.
-  /// {"totalDives": 7, "totalBottomMinutes": 310, "maxDepthMeters": 24.0,
-  ///  "averageDepthMeters": 16.0, "lastDive": {"date": ..., "location": ...},
-  ///  "favoriteSpot": {"location": ..., "count": 2}}
   Widget _cards(Map<String, dynamic> statistics) {
     final int favoriteSpotCount = statistics['favoriteSpot']['count'];
 
@@ -129,10 +123,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     );
   }
 
-  // In JSON, "24" is read as int and "24.5" as double
   double _toDouble(dynamic value) => (value as num).toDouble();
 
-  // Two cards side by side with the same height
   Widget _pair(Widget left, Widget right) {
     return IntrinsicHeight(
       child: Row(
@@ -146,7 +138,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     );
   }
 
-  /// 125 minutes -> "2h 5m"
   String _formatDuration(int minutes) {
     return '${minutes ~/ 60}h ${minutes % 60}m';
   }

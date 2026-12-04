@@ -1,8 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- The app talks to the back-end web services -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- usesCleartextTraffic: the services use http:// (without TLS), which
-         Android blocks by default -->
     <application
         android:label="ScubaLog"
         android:name="${applicationName}"

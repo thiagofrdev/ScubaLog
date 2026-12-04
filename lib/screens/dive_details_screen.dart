@@ -12,7 +12,6 @@ import '../state_manager.dart';
 import '../translations.dart';
 import '../units.dart';
 
-/// All the information of the selected dive.
 class DiveDetailsScreen extends StatefulWidget {
   const DiveDetailsScreen({super.key});
 
@@ -32,8 +31,6 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
     _loadDive();
   }
 
-  /// Asks the dives service for the selected dive. It is always read again,
-  /// so the screen shows the changes made in the form.
   Future<void> _loadDive() async {
     setState(() {
       _loading = true;
@@ -43,7 +40,7 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
       final dive = await Api.dive(appState.selectedDiveId);
       if (!mounted) return;
       setState(() {
-        _dive = dive; // null if it does not exist anymore
+        _dive = dive;
         _loading = false;
       });
     } catch (_) {
@@ -92,12 +89,9 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    // Public dives have a diver name; the user's own dives belong to them
     final diver = dive.diverName ?? appState.user?.name;
-    // Only the owner can change the dive (public dives have no owner)
     final isOwner = dive.ownerId != null && dive.ownerId == appState.user?.id;
 
-    // Only the optional fields that were filled are shown
     final rows = <Widget>[
       if (dive.waterTempCelsius != null)
         _infoRow(Icons.thermostat, tr('waterTemp'),
@@ -151,7 +145,6 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
                 _ownerActions(dive),
               ],
               const SizedBox(height: 16),
-              // The two required numbers get a highlight, side by side
               IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -227,9 +220,6 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
   Future<void> _confirmDelete(Dive dive) async {
     final colors = Theme.of(context).colorScheme;
 
-    // showDialog returns the value passed to Navigator.pop: true = delete.
-    // (Navigator is used only to close dialogs; screens change through the
-    // state manager.)
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -254,7 +244,6 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
     );
     if (confirmed != true || !mounted) return;
 
-    // Taken before the await and the screen change, to show the message
     final messenger = ScaffoldMessenger.of(context);
     setState(() {
       _deleting = true;
@@ -273,7 +262,6 @@ class _DiveDetailsScreenState extends State<DiveDetailsScreen> {
     }
   }
 
-  // Value on top and the label below, so long texts can wrap
   Widget _infoRow(IconData icon, String label, String value) {
     return ListTile(
       dense: true,

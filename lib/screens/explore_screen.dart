@@ -6,7 +6,6 @@ import '../services.dart';
 import '../state_manager.dart';
 import '../translations.dart';
 
-/// Public dives shared by other divers. Available to guests and logged users.
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
 
@@ -17,32 +16,22 @@ class ExploreScreen extends StatelessWidget {
     return MainScaffold(
       title: tr('exploreTitle'),
       body: LazyDiveList(
-        // A new key creates a new list: turning the filter on or off starts
-        // again from the first page
         key: ValueKey(onlyFavorites),
         pageSize: explorePageSize,
         loadPage: (loaded) async {
-          // On the first page (opening the screen or pulling to refresh),
-          // the hearts are also updated from the favorites service
           if (loaded.isEmpty) await appState.reloadFavorites();
 
-          // Paginated by CURSOR: asks for the dives after the id of the last
-          // one received (0 for the first page)
           return Api.publicDives(
             loaded.isEmpty ? 0 : loaded.last.id,
             explorePageSize,
-            // With the filter on, the server sends only the user's favorites
             favoritesOf: onlyFavorites ? appState.user?.id : null,
           );
         },
         origin: InDisplay.explore,
         loadingMessage: tr('loadingDives'),
-        // The first item is an invitation to log in for guests, or the
-        // "favorites only" filter for logged users
         header: appState.isLoggedIn
             ? _favoritesFilter()
             : _guestBanner(context),
-        // With the filter on, a dive unfavorited here leaves the list at once
         show: onlyFavorites ? (dive) => appState.isFavorite(dive.id) : null,
         empty: onlyFavorites ? _noFavorites(context) : const SizedBox.shrink(),
       ),

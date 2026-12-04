@@ -1,20 +1,15 @@
 import 'state_manager.dart';
 
-/// Languages the user can choose. Portuguese is the default.
 enum AppLanguage { pt, en, es }
 
-/// Name of each language, always written in the language itself.
 const languageNames = {
   AppLanguage.pt: 'Português',
   AppLanguage.en: 'English',
   AppLanguage.es: 'Español',
 };
 
-/// All the texts shown on screen, one map per language.
-/// Every map must have the same keys (a unit test checks it).
 const Map<AppLanguage, Map<String, String>> _texts = {
   AppLanguage.pt: {
-    // General
     'splashTagline': 'Seu diário de mergulho, sempre com você',
     'back': 'Voltar',
     'preferences': 'Preferências',
@@ -32,7 +27,6 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'addFavorite': 'Adicionar aos favoritos',
     'removeFavorite': 'Remover dos favoritos',
     'byDiver': 'por {name}',
-    // Back-end
     'connecting': 'Conectando ao servidor...',
     'serverError': 'Não foi possível conectar ao servidor.',
     'serverErrorHint': 'Verifique se os containers do back-end estão rodando.',
@@ -40,19 +34,16 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'saveError': 'Não foi possível salvar o mergulho. Tente de novo.',
     'deleteError': 'Não foi possível excluir o mergulho. Tente de novo.',
     'favoriteError': 'Não foi possível atualizar o favorito.',
-    // Explore
     'exploreTitle': 'Explorar',
     'loadingDives': 'Carregando mergulhos...',
     'guestBanner': 'Entre para favoritar mergulhos e ter seu próprio logbook.',
     'onlyFavorites': 'Só favoritos',
     'noFavorites': 'Nenhum favorito ainda. Toque no coração de um mergulho para guardá-lo aqui.',
-    // My Logbook
     'myLogbookTitle': 'Meu Logbook',
     'loadingLogbook': 'Carregando seu logbook...',
     'emptyLogbookTitle': 'Nenhum mergulho registrado',
     'emptyLogbookText': 'Toque em + para registrar seu primeiro mergulho.',
     'newDive': 'Novo mergulho',
-    // Dive form
     'editDive': 'Editar mergulho',
     'mainInfo': 'Informações principais',
     'optionalDetails': 'Detalhes opcionais',
@@ -66,14 +57,12 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'invalidNumber': 'Número inválido',
     'mustBePositive': 'Deve ser maior que zero',
     'maxValue': 'Máximo: {max}',
-    // Edit / delete
     'edit': 'Editar',
     'delete': 'Excluir',
     'cancel': 'Cancelar',
     'deleteTitle': 'Excluir mergulho?',
     'deleteMessage': 'O mergulho em {location} será removido do seu logbook.',
     'diveDeleted': 'Mergulho excluído.',
-    // Details
     'detailsTitle': 'Detalhes',
     'diveNotFound': 'Mergulho não encontrado.',
     'maxDepth': 'Profundidade máxima',
@@ -93,7 +82,6 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'seaCalm': 'Calmo',
     'seaModerate': 'Moderado',
     'seaRough': 'Agitado',
-    // Login
     'loginWelcome': 'Bem-vindo de volta!',
     'loginSubtitle': 'Entre para ter seu próprio logbook e favoritar mergulhos.',
     'email': 'E-mail',
@@ -101,7 +89,6 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'invalidCredentials': 'E-mail ou senha inválidos.',
     'continueAsGuest': 'Continuar como visitante',
     'testAccounts': 'Contas de teste (senha 123456) — toque para preencher',
-    // Statistics
     'statisticsTitle': 'Estatísticas',
     'loadingStatistics': 'Calculando estatísticas...',
     'totalDives': 'Mergulhos',
@@ -114,7 +101,6 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'emptyStatisticsText': 'Registre mergulhos para ver suas estatísticas.',
   },
   AppLanguage.en: {
-    // General
     'splashTagline': 'Your dive log, always with you',
     'back': 'Back',
     'preferences': 'Preferences',
@@ -132,7 +118,6 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'addFavorite': 'Add to favorites',
     'removeFavorite': 'Remove from favorites',
     'byDiver': 'by {name}',
-    // Back-end
     'connecting': 'Connecting to the server...',
     'serverError': 'Could not connect to the server.',
     'serverErrorHint': 'Check that the back-end containers are running.',
@@ -140,19 +125,16 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'saveError': 'Could not save the dive. Please try again.',
     'deleteError': 'Could not delete the dive. Please try again.',
     'favoriteError': 'Could not update the favorite.',
-    // Explore
     'exploreTitle': 'Explore',
     'loadingDives': 'Loading dives...',
     'guestBanner': 'Log in to favorite dives and keep your own logbook.',
     'onlyFavorites': 'Favorites only',
     'noFavorites': 'No favorites yet. Tap the heart on a dive to keep it here.',
-    // My Logbook
     'myLogbookTitle': 'My Logbook',
     'loadingLogbook': 'Loading your logbook...',
     'emptyLogbookTitle': 'No dives logged yet',
     'emptyLogbookText': 'Tap + to log your first dive.',
     'newDive': 'New dive',
-    // Dive form
     'editDive': 'Edit dive',
     'mainInfo': 'Main information',
     'optionalDetails': 'Optional details',
@@ -166,14 +148,12 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'invalidNumber': 'Invalid number',
     'mustBePositive': 'Must be greater than zero',
     'maxValue': 'Maximum: {max}',
-    // Edit / delete
     'edit': 'Edit',
     'delete': 'Delete',
     'cancel': 'Cancel',
     'deleteTitle': 'Delete dive?',
     'deleteMessage': 'The dive at {location} will be removed from your logbook.',
     'diveDeleted': 'Dive deleted.',
-    // Details
     'detailsTitle': 'Details',
     'diveNotFound': 'Dive not found.',
     'maxDepth': 'Max depth',
@@ -193,7 +173,6 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'seaCalm': 'Calm',
     'seaModerate': 'Moderate',
     'seaRough': 'Rough',
-    // Login
     'loginWelcome': 'Welcome back!',
     'loginSubtitle': 'Log in to keep your own logbook and favorite dives.',
     'email': 'Email',
@@ -201,7 +180,6 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'invalidCredentials': 'Invalid email or password.',
     'continueAsGuest': 'Continue as guest',
     'testAccounts': 'Test accounts (password 123456) — tap to fill in',
-    // Statistics
     'statisticsTitle': 'Statistics',
     'loadingStatistics': 'Calculating statistics...',
     'totalDives': 'Dives',
@@ -214,7 +192,6 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'emptyStatisticsText': 'Log some dives to see your statistics.',
   },
   AppLanguage.es: {
-    // General
     'splashTagline': 'Tu bitácora de buceo, siempre contigo',
     'back': 'Volver',
     'preferences': 'Preferencias',
@@ -232,7 +209,6 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'addFavorite': 'Añadir a favoritos',
     'removeFavorite': 'Quitar de favoritos',
     'byDiver': 'por {name}',
-    // Back-end
     'connecting': 'Conectando con el servidor...',
     'serverError': 'No se pudo conectar con el servidor.',
     'serverErrorHint': 'Verifica que los contenedores del back-end estén en ejecución.',
@@ -240,19 +216,16 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'saveError': 'No se pudo guardar la inmersión. Inténtalo de nuevo.',
     'deleteError': 'No se pudo eliminar la inmersión. Inténtalo de nuevo.',
     'favoriteError': 'No se pudo actualizar el favorito.',
-    // Explore
     'exploreTitle': 'Explorar',
     'loadingDives': 'Cargando inmersiones...',
     'guestBanner': 'Inicia sesión para marcar favoritos y tener tu propio logbook.',
     'onlyFavorites': 'Solo favoritos',
     'noFavorites': 'Aún no hay favoritos. Toca el corazón de una inmersión para guardarla aquí.',
-    // My Logbook
     'myLogbookTitle': 'Mi Logbook',
     'loadingLogbook': 'Cargando tu logbook...',
     'emptyLogbookTitle': 'Ninguna inmersión registrada',
     'emptyLogbookText': 'Toca + para registrar tu primera inmersión.',
     'newDive': 'Nueva inmersión',
-    // Dive form
     'editDive': 'Editar inmersión',
     'mainInfo': 'Información principal',
     'optionalDetails': 'Detalles opcionales',
@@ -266,14 +239,12 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'invalidNumber': 'Número inválido',
     'mustBePositive': 'Debe ser mayor que cero',
     'maxValue': 'Máximo: {max}',
-    // Edit / delete
     'edit': 'Editar',
     'delete': 'Eliminar',
     'cancel': 'Cancelar',
     'deleteTitle': '¿Eliminar inmersión?',
     'deleteMessage': 'La inmersión en {location} se quitará de tu logbook.',
     'diveDeleted': 'Inmersión eliminada.',
-    // Details
     'detailsTitle': 'Detalles',
     'diveNotFound': 'Inmersión no encontrada.',
     'maxDepth': 'Profundidad máxima',
@@ -293,7 +264,6 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'seaCalm': 'Calmo',
     'seaModerate': 'Moderado',
     'seaRough': 'Agitado',
-    // Login
     'loginWelcome': '¡Bienvenido de nuevo!',
     'loginSubtitle': 'Inicia sesión para tener tu propio logbook y marcar favoritos.',
     'email': 'Correo electrónico',
@@ -301,7 +271,6 @@ const Map<AppLanguage, Map<String, String>> _texts = {
     'invalidCredentials': 'Correo o contraseña incorrectos.',
     'continueAsGuest': 'Continuar como invitado',
     'testAccounts': 'Cuentas de prueba (contraseña 123456) — toca para rellenar',
-    // Statistics
     'statisticsTitle': 'Estadísticas',
     'loadingStatistics': 'Calculando estadísticas...',
     'totalDives': 'Inmersiones',
@@ -315,12 +284,9 @@ const Map<AppLanguage, Map<String, String>> _texts = {
   },
 };
 
-/// Keys used by each language (used by the unit test).
 Set<String> translationKeys(AppLanguage language) =>
     _texts[language]!.keys.toSet();
 
-/// Returns the text of [key] in the current language.
-/// Values between braces are replaced: tr('byDiver', {'name': 'Ana'}).
 String tr(String key, [Map<String, String> values = const {}]) {
   var text = _texts[appState.language]![key] ?? key;
   values.forEach((name, value) {
@@ -329,17 +295,12 @@ String tr(String key, [Map<String, String> values = const {}]) {
   return text;
 }
 
-/// Translates a value saved in English in the JSON, like "Calm" or "Air".
-/// [prefix] + value forms the key (e.g. "sea" + "Calm" = "seaCalm").
-/// Values without a translation (e.g. "Nitrox 32") are shown as they are.
 String trValue(String prefix, String value) {
   return _texts[appState.language]!['$prefix$value'] ?? value;
 }
 
-/// Date from "yyyy-MM-dd" to "14/03/2026" (or "03/14/2026" in English),
-/// formatted by hand, without the intl package.
 String formatDate(String isoDate) {
-  final parts = isoDate.split('-'); // [yyyy, MM, dd]
+  final parts = isoDate.split('-');
   if (appState.language == AppLanguage.en) {
     return '${parts[1]}/${parts[2]}/${parts[0]}';
   }

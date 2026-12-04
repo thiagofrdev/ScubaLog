@@ -14,13 +14,11 @@ import 'package:scubalog/state_manager.dart';
 import 'package:scubalog/translations.dart';
 import 'package:scubalog/units.dart';
 
-/// Answer of the fake server, encoded in UTF-8 like the Flask services do.
 http.Response jsonResponse(Object body, [int status = 200]) {
   return http.Response.bytes(utf8.encode(jsonEncode(body)), status);
 }
 
 void main() {
-  // tr() and the formatters read the language from the global appState
   setUp(() => appState = StateManager());
 
   test('Dive.fromJson reads required and optional fields', () {
@@ -94,7 +92,6 @@ void main() {
   });
 
   group('Back-end (fake server)', () {
-    // Every request goes to this list, so the tests can check the URLs
     late List<http.Request> requests;
 
     void fakeServer(http.Response Function(http.Request request) answer) {
@@ -136,7 +133,7 @@ void main() {
         bottomTimeMinutes: 40,
         ownerId: 1,
       ));
-      expect(id, 121); // chosen by the database
+      expect(id, 121);
       expect(requests.single.method, 'POST');
       expect(requests.single.url.path, '/dive/1');
       final body = jsonDecode(requests.single.body);
@@ -161,7 +158,6 @@ void main() {
 
       final user = await Authenticator.login(' Ana@scubalog.com', '123456');
       expect(user?.name, 'Ana Costa');
-      // The e-mail is sent without spaces and in lower case
       expect(jsonDecode(requests.first.body)['email'], 'ana@scubalog.com');
 
       expect(await Authenticator.login('ana@scubalog.com', 'wrong'), isNull);
@@ -186,7 +182,7 @@ void main() {
       fakeServer((request) => jsonResponse({'status': 'error'}, 500));
       expect(await appState.toggleFavorite(101), isFalse);
       expect(requests.single.method, 'DELETE');
-      expect(appState.isFavorite(101), isTrue); // back as it was
+      expect(appState.isFavorite(101), isTrue);
     });
   });
 
@@ -198,7 +194,7 @@ void main() {
     appState.login(User(1, 'Ana Costa', 'ana@scubalog.com'), {});
     appState.showDetails(1, InDisplay.myLogbook);
     appState.goBack();
-    expect(appState.display, InDisplay.myLogbook); // where the details came from
+    expect(appState.display, InDisplay.myLogbook);
 
     appState.showStatistics();
     appState.goBack();
@@ -214,7 +210,6 @@ void main() {
 
   testWidgets('Lazy-loading: next page only when scrolling to the end',
       (tester) async {
-    // A fake back-end with 10 dives, sent 4 at a time
     final allDives = [
       for (var id = 1; id <= 10; id++)
         Dive(
@@ -225,7 +220,7 @@ void main() {
           bottomTimeMinutes: 30,
         ),
     ];
-    final requests = <int>[]; // how many dives the app had on each request
+    final requests = <int>[];
 
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
@@ -243,17 +238,15 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    // Only the first page was asked for, and the last dives are not there
     expect(requests, [0]);
     expect(find.text('Dive 1'), findsOneWidget);
     expect(find.text('Dive 10'), findsNothing);
 
-    // Scrolling to the end asks for the next pages, one at a time
     for (var i = 0; i < 5; i++) {
       await tester.drag(find.byType(ListView), const Offset(0, -3000));
       await tester.pumpAndSettle();
     }
-    expect(requests, [0, 4, 8]); // the 3rd page had only 2 dives: the end
+    expect(requests, [0, 4, 8]);
     expect(find.text('Dive 10'), findsOneWidget);
   });
 }

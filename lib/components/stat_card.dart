@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// Card with an icon, a highlighted value and a label (e.g. "28 m" / "Max depth").
 class StatCard extends StatelessWidget {
   final IconData icon;
   final String value;
   final String label;
-  final String? detail; // optional extra line below the label
+  final String? detail;
 
   const StatCard({
     super.key,
