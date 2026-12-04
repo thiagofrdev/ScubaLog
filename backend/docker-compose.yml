@@ -26,7 +26,7 @@ services:
     ports:
       - 5106:3306
     healthcheck: # the services only start when MySQL accepts connections
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-padmin"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-padmin"]
       interval: 5s
       timeout: 5s
       retries: 20
