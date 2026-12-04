@@ -1,10 +1,12 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'package:scubalog/authenticator.dart';
+import 'package:scubalog/components/lazy_dive_list.dart';
 import 'package:scubalog/models/dive.dart';
 import 'package:scubalog/models/user.dart';
 import 'package:scubalog/services.dart';
@@ -208,5 +210,50 @@ void main() {
     appState.setOnlyFavorites(true);
     appState.logout();
     expect(appState.onlyFavorites, isFalse);
+  });
+
+  testWidgets('Lazy-loading: next page only when scrolling to the end',
+      (tester) async {
+    // A fake back-end with 10 dives, sent 4 at a time
+    final allDives = [
+      for (var id = 1; id <= 10; id++)
+        Dive(
+          id: id,
+          location: 'Dive $id',
+          date: '2026-01-01',
+          maxDepthMeters: 10,
+          bottomTimeMinutes: 30,
+        ),
+    ];
+    final requests = <int>[]; // how many dives the app had on each request
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LazyDiveList(
+          pageSize: 4,
+          loadPage: (loaded) async {
+            requests.add(loaded.length);
+            return allDives.skip(loaded.length).take(4).toList();
+          },
+          origin: InDisplay.explore,
+          loadingMessage: 'loading',
+          empty: const Text('empty'),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    // Only the first page was asked for, and the last dives are not there
+    expect(requests, [0]);
+    expect(find.text('Dive 1'), findsOneWidget);
+    expect(find.text('Dive 10'), findsNothing);
+
+    // Scrolling to the end asks for the next pages, one at a time
+    for (var i = 0; i < 5; i++) {
+      await tester.drag(find.byType(ListView), const Offset(0, -3000));
+      await tester.pumpAndSettle();
+    }
+    expect(requests, [0, 4, 8]); // the 3rd page had only 2 dives: the end
+    expect(find.text('Dive 10'), findsOneWidget);
   });
 }
